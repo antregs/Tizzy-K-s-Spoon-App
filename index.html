@@ -12,6 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Pacifico&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script defer src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
@@ -363,6 +365,62 @@ a{color:var(--tq-d)} .link{color:var(--tq-d)}
 .spoonCallout .scSub{font-weight:700;font-size:13px}
 .spoonCallout .scFree{font-size:12px;margin-top:6px;color:#2F807C}
 .joinBadge{display:inline-block;background:var(--pk);color:#fff;font-family:Poppins;font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:8px;margin-bottom:6px}
+/* ===== Explore, menu, orders, map, gifts, UGC ===== */
+.explore{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.exTile{border-radius:16px;padding:12px 6px;color:#fff;font-family:Poppins;font-weight:600;font-size:12.5px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:84px;justify-content:center}
+.exTile.tq{background:var(--tq);box-shadow:0 4px 0 var(--tq-d)} .exTile.pk{background:var(--pk);box-shadow:0 4px 0 var(--pk-d)}
+.exTile:active{transform:translateY(3px);box-shadow:none}
+.exEmoji{font-size:26px;line-height:1}
+.menuGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.menuItem{background:var(--cardbg);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.menuItem span,.menuEmo{font-size:24px}
+.menuEmo{width:44px;height:44px;border-radius:12px;background:#FFD3E2;display:grid;place-items:center;flex:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:inline-block;padding:8px 12px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:13px;cursor:pointer}
+.chip input:checked+span{background:var(--tq);border-color:var(--tq);color:#fff}
+.chip input:focus-visible+span{outline:3px solid var(--aqua)}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:8px}
+.check input{width:18px;height:18px;margin-top:1px;accent-color:var(--tq)}
+.ticket{border:3px dashed var(--tq);margin-bottom:12px}
+.steps{display:flex;gap:6px;margin:12px 0 8px}
+.step{flex:1;font-size:11px;font-weight:700;color:#2F807C;text-align:center}
+.step i{display:block;height:6px;border-radius:3px;background:rgba(7,116,112,.15);margin-bottom:4px}
+.step.on i{background:var(--pk)}
+.mapBox{height:300px;border-radius:20px;overflow:hidden;border:4px solid var(--tq);background:#BFF1EE;position:relative;z-index:0}
+.pin{width:22px;height:22px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.legend{display:flex;gap:16px;font-size:12px;font-weight:700;margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.leaflet-popup-content{font-family:'Open Sans',sans-serif;color:#077470}
+.gcard{border-radius:20px;padding:16px;color:#fff;position:relative;overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.15)}
+.gcard::after{content:"";position:absolute;inset:0;background:var(--cereal) 0 0/150px;opacity:.35;pointer-events:none}
+.gcard>*{position:relative;z-index:1}
+.gcard.tq{background:var(--tq)} .gcard.pk{background:var(--pk)}
+.gTop{display:flex;align-items:center;gap:10px}
+.gAmt{margin-left:auto;font-family:Poppins;font-weight:700;font-size:30px}
+.gSmall{font-size:10px;font-weight:700;letter-spacing:.1em;opacity:.9}
+.gMsg{margin:14px 0 6px;font-weight:600}
+.gCode{font-family:Poppins;font-weight:700;letter-spacing:.14em;font-size:18px;background:rgba(255,255,255,.2);border-radius:10px;padding:6px 10px;display:inline-block;margin-bottom:6px}
+.challenge{background:var(--pk);color:#fff;border-radius:20px;padding:16px 18px;position:relative;overflow:hidden;box-shadow:0 5px 0 var(--pk-d)}
+.challenge::after{content:"";position:absolute;inset:0;background:var(--cereal) 0 0/150px;opacity:.35;pointer-events:none}
+.challenge>*{position:relative;z-index:1}
+.cTitle{font-family:Pacifico,cursive;font-size:24px;line-height:1.35}
+.ugcPreview{width:100%;border-radius:14px;margin-top:10px;max-height:320px;object-fit:cover}
+.ugcGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.ugcItem{background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.ugcItem img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.ugcMeta{display:flex;align-items:center;gap:6px;padding:6px 8px;font-size:12px;font-weight:600}
+.ugcMeta span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iconBtn.sm{width:32px;height:32px}
+.iconBtn.sm .icon{width:17px;height:17px}
+.rIcon.ugc{background:#FFD3E2;color:var(--pk)}
+.voteHow{background:#fff;border:3px solid var(--tq);border-radius:20px;padding:14px 16px;margin-bottom:14px;box-shadow:0 5px 0 var(--tq-d)}
+.vhTitle{font-family:Poppins;font-weight:700;font-size:18px;color:#06706B}
+.voteHow p{margin:6px 0;font-size:14px}
+.voteHow ol{margin:6px 0 8px;padding-left:22px;font-size:14px}
+.voteHow li{margin-bottom:4px}
+.vhFoot{font-size:12px;font-weight:700;color:var(--pk);border-top:1px dashed var(--line);padding-top:8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -395,6 +453,7 @@ const REWARD_TYPES = {
   scoop:    { title: "Free Scoop",          desc: "Any cereal flavor in a cup or blue waffle cone — cereal crunch & crispy treat on top.", icon: "cone",   how: "Fill all 10 punches on your card." },
   ten:      { title: "10% Off Next Order",  desc: "10% off your whole order.",                            icon: "tag",    how: "Reach 5 punches on your card." },
   bday:     { title: "Birthday Reward",     desc: "A free birthday scoop with extra cereal crunch — on us!",  icon: "cake",   how: "Add your birthday to your profile. It unlocks during your birthday month." },
+  ugc:      { title: "Tizzy K'ing Bonus",  desc: "A free cereal topping — thanks for sharing your photo!", icon: "star", how: "Post a photo to this month's Tizzy K'ing challenge." },
   referral: { title: "Referral Bonus",      desc: "Extra cereal crunch on your next scoop.",                   icon: "people", how: "Share your referral code. You and your friend each get one." }
 };
 
@@ -426,6 +485,7 @@ const ICONS = {
   chevron:'<path d="M9 6l6 6-6 6"/>',
   copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
   download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'
 };
@@ -522,7 +582,8 @@ const DEMO = {
     { id:"brown-u", name:"Brown University", address:"The Main Green, Providence, RI", note:"Weekday afternoons" },
     { id:"jwu", name:"Johnson & Wales University", address:"8 Abbott Park Place, Providence, RI 02903", note:"Gaebe Commons, Downcity Campus" },
     { id:"hope-st", name:"Hope Street Farmers Market", address:"Lippitt Park, Providence, RI", note:"Saturday mornings" },
-    { id:"risd", name:"RISD Museum Steps", address:"20 N Main St, Providence, RI", note:"Friday evenings" } ]},
+    { id:"risd", name:"RISD Museum Steps", address:"20 N Main St, Providence, RI", note:"Friday evenings" },
+    { id:"pc", name:"Providence College", address:"1 Cunningham Square, Providence, RI", note:"Slavin Center lawn" } ]},
   events: { items: [] },
   shops: { items: [
     { id:"pvd", name:"Providence", address:"365 S. Water St, Providence, RI", note:"Our container shop by the Pedestrian Bridge" },
@@ -539,7 +600,9 @@ const DEMO = {
     { id:"e1", title:"Finals Fuel Pop-Up", date:d(3), time:"2–6 PM", place:"Brown University · Main Green" },
     { id:"e2", title:"Hope Street Market", date:d(5), time:"9 AM–1 PM", place:"Lippitt Park" },
     { id:"e4", title:"JWU Study Break Scoops", date:d(7), time:"12–4 PM", place:"Johnson & Wales · Gaebe Commons" },
-    { id:"e3", title:"RISD Late Night Scoops", date:d(10), time:"7–10 PM", place:"RISD Museum Steps" } ];
+    { id:"e3", title:"RISD Late Night Scoops", date:d(10), time:"7–10 PM", place:"RISD Museum Steps" },
+    { id:"e5", title:"Holiday Cereal Market", date:d(14), time:"10 AM–3 PM", place:"Hope Street · Lippitt Park" },
+    { id:"e6", title:"Tizzy Kar at Providence College", date:d(18), time:"1–5 PM", place:"Providence College · Slavin Center" } ];
 })();
 
 /* ---------- App state ---------- */
@@ -731,7 +794,8 @@ function render(){
   else if (S.phase === "signup") html = viewSignup();
   else {
     const tab = S.tab === "admin" && !S.isAdmin ? "home" : S.tab;
-    html = ({ home:viewHome, card:viewCard, rewards:viewRewards, vote:viewVote, profile:viewProfile, admin:viewAdmin })[tab]() + viewTabbar(tab);
+    const views = { home:viewHome, card:viewCard, rewards:viewRewards, vote:viewVote, profile:viewProfile, admin:viewAdmin, menu:viewMenu, order:viewOrder, map:viewMap, gifts:viewGifts, ugc:viewUgc, about:viewAbout };
+    html = (views[tab] || viewHome)() + viewTabbar(PAGE_TABS.includes(tab) ? "home" : tab);
   }
   if (S.sheet) html += viewSheet();
   if (S.celebrate) html += viewCelebrate();
@@ -739,6 +803,7 @@ function render(){
   app.innerHTML = html;
   window.scrollTo(0, y);
   startBannerTimer(); startClock();
+  if (S.phase === "app" && S.tab === "map") initMap(); else if (mapObj){ try { mapObj.remove(); } catch(e){} mapObj = null; }
 }
 
 function viewSplash(){
@@ -759,7 +824,7 @@ function viewWelcome(){
         <div class="scTop">🥄 Spoons sold only at the</div>
         <div class="scBig">Tizzy Kar pop-up</div>
         <div class="scSub">${esc(spoonPrice() || "$5")} one-time purchase · unlocks punches &amp; free scoops</div>
-        <div class="scFree">Voting on flavors &amp; pop-ups is free for everyone</div>
+        <div class="scFree">Open to everyone · voting &amp; photo challenges are free</div>
       </div>
     </div>
     <div class="actions">
@@ -776,7 +841,7 @@ function viewSignup(){
   return `<div class="screen noTabs">
     <div class="topbar"><button class="iconBtn" data-act="back-welcome" aria-label="Back">${ic("chevron","flip")}</button><div class="grow"></div></div>
     <h1 style="font-size:26px">Create your account</h1>
-    <p class="sub" style="margin:6px 0 20px">Free to join — vote on flavors and pop-ups right away.</p>
+    <p class="sub" style="margin:6px 0 20px">Free and open to everyone — students, families, locals and visitors. Vote on flavors and pop-ups right away.</p>
     <form data-form="signup" novalidate>
       <div class="card soft" style="margin-bottom:18px">
         <div class="row" style="align-items:flex-start"><div class="rIcon ten" style="width:44px;height:44px;border-radius:14px">${ic("spoon")}</div><div class="grow"><b style="font-family:Poppins">Have a spoon? Join rewards now <span class="muted" style="font-weight:500;font-size:13px">(optional)</span></b>
@@ -798,11 +863,11 @@ function viewSignup(){
 
 function schoolPicker(cur){
   const known = SCHOOLS.includes(cur) || cur === NOT_STUDENT || !cur;
-  return `<label class="field"><span>School</span><select class="input" name="school" data-school required>
-      <option value="" ${!cur?"selected":""} disabled>Choose your school…</option>
+  return `<label class="field"><span>School <em>(optional — only used to plan campus pop-ups)</em></span><select class="input" name="school" data-school>
+      <option value="" ${!cur?"selected":""}>Skip / prefer not to say</option>
+      <option ${cur===NOT_STUDENT?"selected":""}>${NOT_STUDENT}</option>
       ${SCHOOLS.map(s => `<option ${s===cur?"selected":""}>${esc(s)}</option>`).join("")}
       <option value="__other" ${!known?"selected":""}>Other school…</option>
-      <option ${cur===NOT_STUDENT?"selected":""}>${NOT_STUDENT}</option>
     </select></label>
     <label class="field" data-other ${known?"hidden":""}><span>School name</span><input class="input" name="schoolOther" value="${known?"":esc(cur)}" placeholder="Your school"></label>`;
 }
@@ -835,6 +900,7 @@ function viewHome(){
       <button class="qa mint" data-act="tab" data-tab="rewards">${ic("gift")}Redeem Rewards</button>
       <button class="qa pink" data-act="tab" data-tab="vote">${ic("vote")}Vote Now</button>
     </div>
+    ${exploreGrid()}
     <div class="section">
       ${S.me && !S.me.spoon ? joinCard(true) : S.me ? `<div class="card">
         <div class="row" style="margin-bottom:12px"><div class="grow"><h3 style="font-size:16px;margin:0">${10-p === 1 ? "Just 1 punch away from a free scoop!" : `You're ${10-p} punches away from a free scoop!`}</h3><div class="small muted">${p < 5 ? `${5-p} more for 10% off your next order` : "10% off unlocked on this card ✓"}</div></div><div class="pill blue">${p}/10</div></div>
@@ -869,7 +935,7 @@ function viewCard(){
     <div style="margin-top:18px" class="stack">
       ${S.me.spoon ? "" : `<div class="notice">${ic("spoon")}<div><b>Link your spoon first.</b> Scan the spoon you bought at the Tizzy Kar pop-up — it becomes yours, and every scan after earns a punch.</div></div>`}
       <button class="btn blue" data-act="scan">${ic("qr")} ${S.me.spoon ? "Scan Spoon QR Code" : "Scan & Link My Spoon"}</button>
-      <div class="center"><button class="link" data-act="manual">Log Purchase Manually</button></div>
+      <div class="center"><button class="link" data-act="manual">Log Purchase Manually</button><button class="link" data-act="share-progress">${ic("share")} Share my progress</button></div>
       ${wait > 0 ? `<div class="center small muted">Next punch available after ${fmtTime(S.me.lastPunchAt + COOLDOWN_MS)} (one per visit)</div>` : ""}
     </div>
     <div class="stats">
@@ -916,12 +982,18 @@ function viewVote(){
   const max = Math.max(1, ...Object.values(counts));
   return `<div class="screen">
     ${header("Cast Your Vote!", `Voting week ${esc(weekId().split("-W")[1] ? "#"+weekId().split("-W")[1] : weekId())} · one vote per category`, "grape")}
-    <div class="seg" role="tablist"><button class="${isFlavor?"on":""}" data-act="votetab" data-v="flavors" role="tab">Flavors of the Week</button><button class="${!isFlavor?"on":""}" data-act="votetab" data-v="popups" role="tab">Next Pop-Up Location</button></div>
+    <div class="voteHow">
+      <div class="vhTitle">🗳️ You're the taste-tester!</div>
+      <p>Every week, Spoon Rewards fans decide what we scoop and where the Tizzy Kar goes next. It takes 10 seconds:</p>
+      <ol><li><b>Pick a flavor.</b> Choose the one you want on next week's menu.</li><li><b>Pick a pop-up spot.</b> Choose where the Tizzy Kar should park next.</li><li><b>Watch it happen.</b> Winners are announced every Monday — the top flavor gets churned and the top spot gets our next visit.</li></ol>
+      <div class="vhFoot">One vote per category each week · free for everyone, no spoon needed · results update live</div>
+    </div>
+    <div class="seg" role="tablist"><button class="${isFlavor?"on":""}" data-act="votetab" data-v="flavors" role="tab">① Flavors of the Week</button><button class="${!isFlavor?"on":""}" data-act="votetab" data-v="popups" role="tab">② Next Pop-Up Spot</button></div>
     <div class="section stack">
       ${list.length ? list.map(o => `<div class="card">
         <div class="option">${isFlavor ? `<div class="emo">${esc(o.emoji||"🍨")}</div>` : `<div class="emo" style="color:var(--pink)">${ic("pin")}</div>`}
           <div class="grow"><b style="font-family:Poppins">${esc(o.name)}</b><div class="small muted">${esc(isFlavor ? (o.desc||"") : [o.address, o.note].filter(Boolean).join(" · "))}</div></div></div>
-        <div style="margin-top:12px">${mine === o.id ? `<span class="voted">${ic("check")} Your vote</span>` : mine ? "" : `<button class="btn pink sm" style="width:100%" data-act="vote" data-kind="${kind}" data-id="${esc(o.id)}">Vote</button>`}
+        <div style="margin-top:12px">${mine === o.id ? `<span class="voted">${ic("check")} Your vote</span> <button class="link small" style="padding:4px 8px" data-act="share-vote" data-name="${esc(o.name)}">${ic("share")} Share</button>` : mine ? "" : `<button class="btn pink sm" style="width:100%" data-act="vote" data-kind="${kind}" data-id="${esc(o.id)}">Vote</button>`}
         ${!isFlavor && o.address ? `<a class="small" style="display:inline-block;margin-top:8px;font-weight:600" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address)}" target="_blank" rel="noopener">📍 Open in Maps →</a>` : ""}</div>
       </div>`).join("") : `<div class="card soft empty"><div class="e">🗳️</div>No ${isFlavor ? "flavors" : "locations"} on the ballot this week.</div>`}
     </div>
@@ -936,9 +1008,9 @@ function viewProfile(){
   if (!S.me) return `<div class="screen">${header("My Account")}${needAccount("Make it yours")}<div class="center" style="margin-top:12px"><button class="link" data-act="to-welcome">Back to welcome screen</button></div></div>`;
   const pr = S.me.profile; const bd = parseYmd(pr.birthday);
   const h = S.me.history;
-  const lists = { purchases: h.filter(x => x.type === "punch" || x.type === "spoon"), rewards: h.filter(x => x.type === "redeemed" || x.type === "earned"), votes: h.filter(x => x.type === "vote") };
+  const lists = { purchases: h.filter(x => x.type === "punch" || x.type === "spoon" || x.type === "order"), rewards: h.filter(x => x.type === "redeemed" || x.type === "earned" || x.type === "gift" || x.type === "ugc"), votes: h.filter(x => x.type === "vote") };
   const cur = lists[S.activityTab] || [];
-  const dot = { punch:["spoon","rgba(255,107,107,.14)","var(--pink)"], spoon:["spoon","rgba(74,144,226,.14)","var(--blue)"], earned:["gift","rgba(78,205,196,.16)","#1E9C93"], redeemed:["check","rgba(78,205,196,.16)","#1E9C93"], vote:["vote","rgba(74,144,226,.14)","var(--blue)"] };
+  const dot = { order:["cone","rgba(255,107,107,.14)","var(--pink)"], gift:["gift","rgba(78,205,196,.16)","#1E9C93"], ugc:["star","rgba(255,107,107,.14)","var(--pink)"], punch:["spoon","rgba(255,107,107,.14)","var(--pink)"], spoon:["spoon","rgba(74,144,226,.14)","var(--blue)"], earned:["gift","rgba(78,205,196,.16)","#1E9C93"], redeemed:["check","rgba(78,205,196,.16)","#1E9C93"], vote:["vote","rgba(74,144,226,.14)","var(--blue)"] };
   return `<div class="screen">
     ${header("My Account")}
     <div class="card center">
@@ -982,6 +1054,7 @@ function notifications(){
   const yr = new Date().getFullYear();
   if (S.me.bdayYear === yr && S.me.rewards.some(r => r.type === "bday" && r.status === "available")) out.push({ id:"bday-"+yr, icon:"cake", title:"Happy birthday! 🎂", body:"Your Birthday Reward is ready in My Rewards.", go:"rewards" });
   const b = myBallot();
+  ensureExtras(); if (!(S.me.ugcMonths||[]).includes(monthKey())) out.push({ id:"ugc-"+monthKey(), icon:"star", title:`${challenge().month} challenge: ${challenge().title}`, body:"Post a photo and earn a free cereal topping.", go:"ugc" });
   if (items("flavors").length && !b?.flavor) out.push({ id:"poll-"+weekId(), icon:"vote", title:"This week's flavor poll is open", body:"Cast your vote for the next Flavor of the Week.", go:"vote" });
   const n = S.me.spoon ? S.me.rewards.filter(r => r.status === "available" && r.type !== "bday").length : 0;
   if (n) out.push({ id:"rw-"+n+"-"+S.me.rewards.length, icon:"gift", title:`You have ${n} reward${n>1?"s":""} to use`, body:"Claim at the counter on your next visit.", go:"rewards" });
@@ -1224,6 +1297,12 @@ document.addEventListener("click", async ev => {
       const id = t.dataset.id; try { await S.db.doc("spoonOwners/"+id).delete(); S.admin.lookup = Object.assign({}, S.admin.lookup, { owner:null, unlinked:true }); toast("Spoon unlinked. The member can link a new one.", "ok"); render(); }
       catch(e){ writeFailed(e); } break; }
     case "copy": copyText(t.dataset.text, "Copied — paste it anywhere to share."); break;
+    case "share-app": shareIt("I'm using Tizzy K's Spoon Rewards — vote on cereal ice cream flavors and earn free scoops! 🥣🍦"); break;
+    case "share-progress": shareIt(`I'm ${10 - (S.me?.punches||0)} punches away from a free scoop at Tizzy K's! 🥄🍦`); break;
+    case "share-vote": shareIt(`I just voted for ${t.dataset.name} at Tizzy K's — cast your vote! 🗳️🍦`); break;
+    case "share-gift": { const g = (S.me.giftsSent||[]).find(x => x.code === t.dataset.code); if (g) shareIt(`🎁 A $${g.amount} Tizzy K's gift card${g.to ? " for " + g.to : ""}!${g.msg ? " “" + g.msg + "”" : ""} Code: ${g.code} — redeem it in Spoon Rewards.`, "Tizzy K's gift card"); break; }
+    case "share-post": { const p = (S.me.posts||[]).find(x => x.id === t.dataset.id); shareIt(`Tizzy K'ing ${p && p.caption ? "— " + p.caption : ""} 📸🍦 #TizzyKing`); break; }
+    case "reorder": { const o = (S.me.orders||[]).find(x => x.id === t.dataset.id); if (o){ S.reorder = o.d; render(); const f = app.querySelector('[data-form="order"]'); if (f){ ["where","flavor","size","style","qty"].forEach(k => { const el = f.querySelector(`[name="${k}"]`); if (el && o.d[k]) el.value = o.d[k]; }); f.querySelectorAll('input[name="top"]').forEach(c => c.checked = (o.d.tops||[]).includes(c.value)); f.scrollIntoView({ behavior:"smooth" }); } } break; }
     case "logout": S.sheet = { type:"logout" }; render(); break;
     case "delete-account": S.sheet = { type:"delete-account" }; render(); break;
     case "do-delete-account": {
@@ -1263,12 +1342,16 @@ document.addEventListener("submit", async ev => {
   if (kind === "profile"){
     if (!data.name?.trim()) return setErr("profile","Please add your name.");
     if (!/^\S+@\S+\.\S+$/.test(data.email||"")) return setErr("profile","Please enter a valid email.");
-    const school = readSchool(data); if (!school) return setErr("profile","Please choose your school.");
+    const school = readSchool(data);
     const p = S.me.profile; p.school = school; p.name = data.name.trim().slice(0,60); p.email = data.email.trim().slice(0,120); p.phone = (data.phone||"").trim().slice(0,30);
     if (!p.birthday && data.birthday) p.birthday = data.birthday;
     if (await saveMe()){ S.sheet = null; toast("Profile saved.", "ok"); syncMember(); } return;
   }
   if (kind === "ref") return applyReferral(data.ref, "ref");
+  if (kind === "order") return placeOrder(data, f);
+  if (kind === "gift") return createGift(data);
+  if (kind === "gift-redeem") return redeemGift(data.code);
+  if (kind === "ugc") return postUgc(data);
   if (kind === "relink"){
     const info = await checkSpoon(data.spoon); if (!info.ok) return setErr("relink", info.reason);
     if (info.takenByOther) return setErr("relink", "This spoon is already linked to another member's profile.");
@@ -1312,6 +1395,11 @@ document.addEventListener("change", async ev => {
     catch(e){ toast("Couldn't use that image — try a PNG or JPG.", "bad"); }
     inp.value = ""; return;
   }
+  if (inp.dataset.file === "ugc"){
+    try { S.ugcDraft = await fitJpeg(file, 520, .62); render(); }
+    catch(e){ toast("Couldn't use that photo — try another.", "bad"); }
+    return;
+  }
   if (inp.dataset.file === "photo"){
     try { S.me.profile.photo = await resizeImage(file, 160, .82); if (await saveMe()) toast("Profile picture updated.", "ok"); render(); }
     catch(e){ toast("Couldn't use that image — try another.", "bad"); }
@@ -1320,7 +1408,7 @@ document.addEventListener("change", async ev => {
 document.addEventListener("change", ev => { const s = ev.target.closest("[data-school]"); if (!s) return; const o = s.form && s.form.querySelector("[data-other]"); const e = s.form && s.form.querySelector(".err"); if (e) e.textContent = ""; if (o){ o.hidden = s.value !== "__other"; if (!o.hidden) o.querySelector("input").focus(); } });
 document.addEventListener("input", ev => { const i = ev.target.closest("[data-row]"); if (i && S.admin.draft){ const r = S.admin.draft[+i.dataset.row]; if (r) r[i.dataset.k] = i.value; } });
 
-window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (S.phase === "app" && ["home","card","rewards","vote","profile","admin"].includes(h) && h !== S.tab){ S.tab = h; S.sheet = null; render(); } });
+window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (S.phase === "app" && ["home","card","rewards","vote","profile","admin",...PAGE_TABS].includes(h) && h !== S.tab){ S.tab = h; S.sheet = null; render(); } });
 
 /* ---------- Sign-up & referrals ---------- */
 async function doSignup(d){
@@ -1329,7 +1417,7 @@ async function doSignup(d){
   if (!/^\S+@\S+\.\S+$/.test(email)) return setErr("signup", "Please enter a valid email address.");
   const school = readSchool(d);
   const hasSpoon = !!(d.spoon||"").trim();
-  if (!school) return setErr("signup", d.school === "__other" ? "Please type your school's name." : "Please choose your school (or “Not a student”).");
+  if (d.school === "__other" && !school) return setErr("signup", "Please type your school's name, or choose Skip.");
   if (S.readOnly) return setErr("signup", "Your access is view-only. Ask the owner for Contributor access.");
   const btn = app.querySelector('[data-form="signup"] button[type="submit"]'); if (btn){ btn.disabled = true; btn.textContent = hasSpoon ? "Checking your spoon…" : "Creating…"; }
   const reset = () => { if (btn){ btn.disabled = false; btn.textContent = "Create my free account"; } };
@@ -1480,6 +1568,12 @@ async function decodeQR(file){
   }
   return null;
 }
+async function fitJpeg(file, max, q){
+  const img = await loadImage(file); const sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+  const w = Math.round(img.naturalWidth * sc), hh = Math.round(img.naturalHeight * sc);
+  const c = document.createElement("canvas"); c.width = w; c.height = hh; c.getContext("2d").drawImage(img, 0, 0, w, hh);
+  return c.toDataURL("image/jpeg", q);
+}
 async function fitImage(file, max){
   const img = await loadImage(file); const sc = Math.min(1, max / Math.max(img.naturalWidth || max, img.naturalHeight || max));
   const w = Math.max(1, Math.round((img.naturalWidth || max) * sc)), hh = Math.max(1, Math.round((img.naturalHeight || max) * sc));
@@ -1555,6 +1649,284 @@ async function downloadSheet(){
 }
 async function copyText(text, okMsg){ try { await navigator.clipboard.writeText(text); toast(okMsg, "ok"); } catch(e){ toast("Copy isn't allowed here — select and copy it manually.", "bad"); } }
 
+/* =========================================================
+   Explore pages: Menu, Order Ahead, Pop-up Map, Gift Cards,
+   Tizzy K'ing (photo challenges), About, plus sharing helpers
+   ========================================================= */
+const EXPLORE = [
+  { tab:"order", emoji:"🍨", label:"Order Ahead", color:"tq" },
+  { tab:"menu",  emoji:"📋", label:"Menu", color:"pk" },
+  { tab:"map",   emoji:"🗺️", label:"Pop-up Map", color:"tq" },
+  { tab:"ugc",   emoji:"📸", label:"Tizzy K'ing", color:"pk" },
+  { tab:"gifts", emoji:"🎁", label:"Gift Cards", color:"tq" },
+  { tab:"about", emoji:"💙", label:"About Us", color:"pk" }
+];
+const PAGE_TABS = ["menu","order","map","gifts","ugc","about"];
+
+const MENU = {
+  classics: [
+    { name:"Cinnamon Toast Crunch", emoji:"🥐" }, { name:"Fruity Loops", emoji:"🌈" }, { name:"Cocoa Puffs", emoji:"🍫" },
+    { name:"Lucky Charms", emoji:"🍀" }, { name:"Trix", emoji:"🐰" }, { name:"Oreo O's", emoji:"🍪" }
+  ],
+  sizes: ["Kiddie", "Single", "Double"],
+  styles: ["Cup", "Blue waffle cone", "Take-home pint"],
+  toppings: ["Extra cereal crunch", "Mini crispy treat", "Rainbow sprinkles", "Fudge drizzle", "Marshmallow fluff"]
+};
+const MOMENTS = [
+  { id:"home",  label:"At home",     emoji:"🏠" },
+  { id:"go",    label:"On the go",   emoji:"🚲" },
+  { id:"shop",  label:"At the shop", emoji:"🍦" },
+  { id:"popup", label:"At a pop-up", emoji:"🚚" }
+];
+const CHALLENGES = {
+  0:{ title:"New Year, New Scoop", ask:"Show us your first Tizzy K's of the year." },
+  1:{ title:"Share the Scoop", ask:"Snap a scoop you're sharing with a friend, partner or roommate." },
+  2:{ title:"Study Break Scoops", ask:"Tizzy K'ing between classes, meetings or study sessions." },
+  3:{ title:"Spring Into Cereal", ask:"Your scoop out in the first sunny days." },
+  4:{ title:"Bike Path Bites", ask:"Tizzy K'ing on the go — walks, rides, the East Bay Bike Path." },
+  5:{ title:"Summer Kickoff", ask:"Your first summer scoop, wherever you are." },
+  6:{ title:"Pop-up Paparazzi", ask:"Catch the Tizzy Kar in the wild." },
+  7:{ title:"Melt Before You Snap", ask:"Your most dramatic drip shot." },
+  8:{ title:"Back to Campus", ask:"Tizzy K'ing on campus — Brown, RISD, JWU, PC and beyond." },
+  9:{ title:"Spooky Scoops", ask:"Your most Halloween-y Tizzy K's moment." },
+  10:{ title:"Thankful for Cereal", ask:"Who are you sharing a scoop with this season?" },
+  11:{ title:"Tizzy K'ing in the Cold", ask:"Show us ice cream in a winter scene — snow, mittens, cozy blankets." }
+};
+const LOCS = {
+  "brown-u":[41.8262,-71.4030], "jwu":[41.8227,-71.4124], "hope-st":[41.8447,-71.3900],
+  "risd":[41.8266,-71.4079], "pc":[41.8436,-71.4380], "pvd":[41.8199,-71.4046], "warren":[41.7243,-71.2819]
+};
+const BADGES = [ { n:1, name:"Fan" }, { n:5, name:"Superfan" }, { n:10, name:"Ambassador" } ];
+
+function monthKey(d){ d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0"); }
+function challenge(){ const d = new Date(); return Object.assign({ month:d.toLocaleDateString(undefined,{ month:"long" }) }, CHALLENGES[d.getMonth()]); }
+function siteUrl(){ return location.href.split("#")[0]; }
+async function shareIt(text, title){
+  const url = siteUrl();
+  try { if (navigator.share){ await navigator.share({ title: title || "Tizzy K's Spoon Rewards", text, url }); return; } } catch(e){ if (e && e.name === "AbortError") return; }
+  copyText(text + " " + url, "Copied — paste it into your story, text or post.");
+}
+function pageHead(title, sub, tone){ return header(title, sub, tone) + `<button class="link" style="padding:0 0 10px" data-act="tab" data-tab="home">← Back to Home</button>`; }
+function exploreGrid(){
+  return `<div class="section"><h3>Explore</h3><div class="explore">${EXPLORE.map(e => `<button class="exTile ${e.color}" data-act="tab" data-tab="${e.tab}"><span class="exEmoji">${e.emoji}</span>${e.label}</button>`).join("")}</div></div>`;
+}
+function giftRegistry(){ try { return JSON.parse(localStorage.getItem("sr_gifts") || "{}"); } catch(e){ return {}; } }
+function saveGiftRegistry(r){ try { localStorage.setItem("sr_gifts", JSON.stringify(r)); } catch(e){} }
+function ensureExtras(){ if (!S.me) return; S.me.orders = S.me.orders || []; S.me.posts = S.me.posts || []; S.me.giftsSent = S.me.giftsSent || []; S.me.giftBalance = S.me.giftBalance || 0; S.me.ugcMonths = S.me.ugcMonths || []; }
+function badgeFor(n){ let b = null; BADGES.forEach(x => { if (n >= x.n) b = x; }); return b; }
+function nextBadge(n){ return BADGES.find(x => n < x.n); }
+
+/* ---------- Menu ---------- */
+function viewMenu(){
+  const weekly = items("flavors");
+  return `<div class="screen">${pageHead("Menu", "Cereal milk ice cream, churned fresh", "pink")}
+    <div class="card soft small" style="margin-bottom:14px">🥣 <b>How we make it:</b> real cereal is steeped in Rhode Island dairy, strained, and churned into ice cream — then topped with more cereal crunch.</div>
+    ${weekly.length ? `<div class="section" style="margin-top:0"><h3>This week's vote-off</h3><div class="card stack">${weekly.map(f => `<div class="row"><div class="emo menuEmo">${esc(f.emoji||"🍨")}</div><div class="grow"><b>${esc(f.name)}</b><div class="small muted">${esc(f.desc||"")}</div></div></div>`).join("")}</div>
+      <button class="btn ghost sm" style="margin-top:10px;width:100%" data-act="tab" data-tab="vote">${ic("vote")} Vote for next week's flavor</button></div>` : ""}
+    <div class="section"><h3>Fan-favorite cereal flavors</h3><div class="menuGrid">${MENU.classics.map(f => `<div class="menuItem"><span>${f.emoji}</span>${esc(f.name)}</div>`).join("")}</div>
+      <p class="small muted" style="margin-top:8px">Flavors rotate — ask the crew for today's lineup.</p></div>
+    <div class="section"><h3>Make it yours</h3><div class="card">
+      <div class="kv"><span>Sizes</span><span>${MENU.sizes.join(" · ")}</span></div>
+      <div class="kv"><span>Served in</span><span>${MENU.styles.join(" · ")}</span></div>
+      <div class="kv"><span>Toppings</span><span>${MENU.toppings.join(" · ")}</span></div>
+    </div><p class="small muted" style="margin-top:8px">Every scoop is finished with cereal crunch and a mini crispy treat. Prices are posted at the shops and the Tizzy Kar.</p></div>
+    <button class="btn blue" style="margin-top:18px" data-act="tab" data-tab="order">${ic("bolt")} Order ahead for pickup</button>
+  </div>`;
+}
+
+/* ---------- Order ahead ---------- */
+function orderStatus(o){
+  const m = (Date.now() - o.at) / 60000;
+  return m < 1 ? 0 : m < Math.max(2, o.etaMin - 3) ? 1 : 2;
+}
+function viewOrder(){
+  if (!S.me) return `<div class="screen">${pageHead("Order Ahead", "Skip the line at the shop or the Tizzy Kar", "tq")}${needAccount("Sign up free to order ahead")}</div>`;
+  ensureExtras();
+  const flavors = [...items("flavors").map(f => f.name), ...MENU.classics.map(f => f.name)];
+  const spots = [...items("shops").map(s => `${s.name} shop`), "Tizzy Kar pop-up (today's location)"];
+  const active = S.me.orders.filter(o => Date.now() - o.at < 3*60*60*1000);
+  const steps = ["Received", "Scooping", "Ready for pickup"];
+  return `<div class="screen">${pageHead("Order Ahead", "Skip the line at the shop or the Tizzy Kar", "tq")}
+    ${active.map(o => { const st = orderStatus(o); return `<div class="card ticket">
+      <div class="row"><div class="grow"><div class="small muted" style="font-weight:700;letter-spacing:.08em">ORDER #${esc(o.num)}</div><b style="font-family:Poppins;font-size:17px">${esc(o.summary)}</b><div class="small muted">${esc(o.where)} · pickup ${esc(o.when)}</div></div><span class="pill ${st===2?"pink":"blue"}">${steps[st]}</span></div>
+      <div class="steps">${steps.map((s,i) => `<div class="step ${i<=st?"on":""}"><i></i>${s}</div>`).join("")}</div>
+      <div class="small muted">Pay at pickup — show this screen to the crew.</div></div>`; }).join("")}
+    <form data-form="order" class="card" novalidate>
+      <label class="field"><span>Pickup at</span><select class="input" name="where">${spots.map(s => `<option>${esc(s)}</option>`).join("")}</select></label>
+      <label class="field"><span>Flavor</span><select class="input" name="flavor">${[...new Set(flavors)].map(f => `<option>${esc(f)}</option>`).join("")}</select></label>
+      <div class="two"><label class="field"><span>Size</span><select class="input" name="size">${MENU.sizes.map((s,i) => `<option ${i===1?"selected":""}>${s}</option>`).join("")}</select></label>
+      <label class="field"><span>Served in</span><select class="input" name="style">${MENU.styles.map(s => `<option>${s}</option>`).join("")}</select></label></div>
+      <div class="field"><span>Toppings <em>(optional)</em></span><div class="chips">${MENU.toppings.map(t => `<label class="chip"><input type="checkbox" name="top" value="${esc(t)}"><span>${esc(t)}</span></label>`).join("")}</div></div>
+      <div class="two"><label class="field"><span>How many</span><select class="input" name="qty">${[1,2,3,4,5,6].map(n => `<option>${n}</option>`).join("")}</select></label>
+      <label class="field"><span>Pickup time</span><select class="input" name="when"><option value="15">ASAP (~15 min)</option><option value="30">In 30 min</option><option value="45">In 45 min</option><option value="60">In 1 hour</option></select></label></div>
+      <div class="err" data-err="order"></div>
+      <button class="btn blue" type="submit">${ic("check")} Place pickup order</button>
+      <p class="small muted center" style="margin:10px 0 0">Demo: orders are saved on this device and you pay at pickup. Spoon members — scan your spoon at pickup to earn your punch.</p>
+    </form>
+    ${S.me.orders.length > active.length ? `<div class="section"><h3>Past orders</h3><div class="card">${S.me.orders.filter(o => !active.includes(o)).slice(0,8).map(o => `<div class="histItem"><div class="grow"><b style="font-size:14px">${esc(o.summary)}</b><div class="small muted">#${esc(o.num)} · ${fmtDate(o.at)} · ${esc(o.where)}</div></div><button class="btn ghost sm" data-act="reorder" data-id="${o.id}">Reorder</button></div>`).join("")}</div></div>` : ""}
+  </div>`;
+}
+async function placeOrder(d, f){
+  ensureExtras();
+  const tops = [...f.querySelectorAll('input[name="top"]:checked')].map(x => x.value);
+  const qty = parseInt(d.qty, 10) || 1; const mins = parseInt(d.when, 10) || 15;
+  const summary = `${qty} × ${d.size} ${d.flavor} (${d.style})${tops.length ? " + " + tops.join(", ") : ""}`;
+  const o = { id:rid(8), num:rid(4), at:Date.now(), etaMin:mins, where:d.where, when:fmtTime(Date.now() + mins*60000), summary, d:{ ...d, tops } };
+  S.me.orders.unshift(o); if (S.me.orders.length > 30) S.me.orders.length = 30;
+  addHistory("order", "Pickup order: " + summary.slice(0, 60));
+  if (await saveMe()){ render(); window.scrollTo(0,0); toast(`Order #${o.num} placed — pickup ${o.when}.`, "ok", 4000); confetti(900); }
+}
+
+/* ---------- Pop-up map ---------- */
+let mapObj = null;
+function viewMap(){
+  const pops = items("popups"); const shops = items("shops");
+  const now = ymd(new Date());
+  const events = items("events").filter(e => !e.date || e.date >= now).sort((a,b) => String(a.date).localeCompare(String(b.date))).slice(0,6);
+  return `<div class="screen">${pageHead("Pop-up Map", "Where to find Tizzy K's", "tq")}
+    <div id="map" class="mapBox" aria-label="Map of Tizzy K's shops and pop-up locations"></div>
+    <div class="legend"><span><i style="background:var(--pk)"></i>Scoop shops</span><span><i style="background:var(--tq)"></i>Pop-up spots</span></div>
+    <div class="section"><h3>Next Tizzy Kar stops</h3>
+      ${events.length ? `<div class="card stack">${events.map(e => { const d = parseYmd(e.date); return `<div class="event"><div class="date"><small>${d ? d.toLocaleDateString(undefined,{month:"short"}) : "TBA"}</small><b>${d ? d.getDate() : "–"}</b></div><div class="grow"><b>${esc(e.title)}</b><div class="small muted">${esc([e.time, e.place].filter(Boolean).join(" · "))}</div></div></div>`; }).join("")}</div>` : `<div class="card soft empty">No stops scheduled yet.</div>`}
+    </div>
+    <div class="section"><h3>All locations</h3><div class="card stack">
+      ${[...shops.map(s => ({ ...s, kind:"Shop" })), ...pops.map(p => ({ ...p, kind:"Pop-up" }))].map(l => `<div class="row"><span class="pill ${l.kind==="Shop"?"pink":"blue"}">${l.kind}</span><div class="grow"><b>${esc(l.name)}</b><div class="small muted">${esc(l.note||"")}</div></div>${l.address ? `<a class="small" style="font-weight:700" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(l.address)}" target="_blank" rel="noopener">Directions →</a>` : ""}</div>`).join("")}
+    </div></div>
+    <button class="btn pink" style="margin-top:18px" data-act="tab" data-tab="vote">${ic("vote")} Vote where we pop up next</button>
+  </div>`;
+}
+function initMap(){
+  const el = document.getElementById("map");
+  if (mapObj){ try { mapObj.remove(); } catch(e){} mapObj = null; }
+  if (!el) return;
+  if (typeof window.L === "undefined"){ el.innerHTML = `<div class="empty small">Map is loading… if it doesn't appear, use the Directions links below.</div>`; setTimeout(() => { if (document.getElementById("map") && window.L) initMap(); }, 1500); return; }
+  mapObj = L.map(el, { scrollWheelZoom:false, attributionControl:true });
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom:18, attribution:"© OpenStreetMap contributors" }).addTo(mapObj);
+  const pts = [];
+  const add = (l, color, kind) => {
+    const c = LOCS[l.id]; if (!c) return; pts.push(c);
+    const icon = L.divIcon({ className:"", html:`<div class="pin" style="background:${color}"></div>`, iconSize:[22,22], iconAnchor:[11,11] });
+    const dir = l.address ? `<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(l.address)}">Directions</a>` : "";
+    L.marker(c, { icon }).addTo(mapObj).bindPopup(`<b>${esc(l.name)}</b><br><small>${kind}${l.note ? " · " + esc(l.note) : ""}</small>${dir}`);
+  };
+  items("shops").forEach(s => add(s, "#E8508E", "Scoop shop"));
+  items("popups").forEach(p => add(p, "#0B9B96", "Pop-up spot"));
+  if (pts.length) mapObj.fitBounds(pts, { padding:[28,28] }); else mapObj.setView([41.82,-71.41], 11);
+}
+
+/* ---------- Gift cards ---------- */
+function giftCardHtml(g){
+  return `<div class="gcard ${g.design==="pink"?"pk":"tq"}"><div class="gTop">${brandLogo(40)}<div><div class="fun" style="font-size:20px;color:#fff">Tizzy K's</div><div class="gSmall">CEREAL ICE CREAM GIFT CARD</div></div><div class="gAmt">$${esc(g.amount)}</div></div>
+    <div class="gMsg">${g.to ? `For ${esc(g.to)}` : ""}${g.msg ? ` — “${esc(g.msg)}”` : ""}</div><div class="gCode">${esc(g.code)}</div>${g.from ? `<div class="gSmall">From ${esc(g.from)}</div>` : ""}</div>`;
+}
+function viewGifts(){
+  if (!S.me) return `<div class="screen">${pageHead("Gift Cards", "Give the gift of cereal ice cream", "pink")}${needAccount("Sign up free to send gift cards")}</div>`;
+  ensureExtras();
+  const last = S.me.giftsSent[0];
+  return `<div class="screen">${pageHead("Gift Cards", "Give the gift of cereal ice cream", "pink")}
+    <div class="card row" style="margin-bottom:14px"><div class="rIcon referral">${ic("gift")}</div><div class="grow"><div class="small muted">Your gift card balance</div><b style="font-family:Poppins;font-size:24px">$${(S.me.giftBalance||0).toFixed(2)}</b></div></div>
+    ${last ? `<div class="section" style="margin-top:0"><h3>Your latest gift</h3>${giftCardHtml(last)}<div class="row" style="margin-top:10px"><button class="btn blue sm grow" data-act="share-gift" data-code="${esc(last.code)}">${ic("share")} Send it</button><button class="btn ghost sm grow" data-act="copy" data-text="${esc(last.code)}">${ic("copy")} Copy code</button></div></div>` : ""}
+    <div class="section"><h3>Send a gift card</h3>
+    <form data-form="gift" class="card" novalidate>
+      <div class="field"><span>Amount</span><div class="chips">${[10,25,50].map((a,i) => `<label class="chip"><input type="radio" name="amount" value="${a}" ${i===1?"checked":""}><span>$${a}</span></label>`).join("")}</div></div>
+      <div class="two"><label class="field"><span>To</span><input class="input" name="to" placeholder="Friend's name"></label><label class="field"><span>From</span><input class="input" name="from" value="${esc(firstName())}"></label></div>
+      <label class="field"><span>Message <em>(optional)</em></span><input class="input" name="msg" maxlength="80" placeholder="Happy birthday! 🎂"></label>
+      <div class="field"><span>Design</span><div class="chips"><label class="chip"><input type="radio" name="design" value="tq" checked><span>Turquoise</span></label><label class="chip"><input type="radio" name="design" value="pink"><span>Pink</span></label></div></div>
+      <button class="btn pink" type="submit">${ic("gift")} Create gift card</button>
+      <p class="small muted center" style="margin:10px 0 0">Demo: no payment is taken. In the full app, checkout happens here before the card is sent.</p>
+    </form></div>
+    <div class="section"><h3>Redeem a gift card</h3>
+    <form data-form="gift-redeem" class="card" novalidate>
+      <input class="input code" name="code" placeholder="TZKG-XXXX-XXXX" autocapitalize="characters">
+      <div class="err" data-err="gift-redeem"></div>
+      <button class="btn blue" type="submit" style="margin-top:10px">Add to my balance</button>
+    </form></div>
+  </div>`;
+}
+async function createGift(d){
+  ensureExtras();
+  const g = { code:`TZKG-${rid(4)}-${rid(4)}`, amount:String(parseInt(d.amount,10) || 25), to:(d.to||"").trim().slice(0,40), from:(d.from||"").trim().slice(0,40), msg:(d.msg||"").trim().slice(0,80), design:d.design === "pink" ? "pink" : "tq", at:Date.now() };
+  const reg = giftRegistry(); reg[g.code] = { amount:+g.amount, redeemed:false }; saveGiftRegistry(reg);
+  S.me.giftsSent.unshift(g); if (S.me.giftsSent.length > 20) S.me.giftsSent.length = 20;
+  addHistory("gift", `Created a $${g.amount} gift card`);
+  if (await saveMe()){ render(); window.scrollTo(0,0); toast("Gift card ready — tap Send it to share.", "ok", 4000); confetti(1200); }
+}
+async function redeemGift(raw){
+  ensureExtras();
+  const code = String(raw||"").toUpperCase().replace(/\s+/g,"");
+  const reg = giftRegistry(); const g = reg[code];
+  if (!/^TZKG-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) return setErr("gift-redeem", "Gift card codes look like TZKG-XXXX-XXXX.");
+  if (!g) return setErr("gift-redeem", "We couldn't find that gift card. (Demo: cards work on the device that created them.)");
+  if (g.redeemed) return setErr("gift-redeem", "That gift card has already been redeemed.");
+  g.redeemed = true; saveGiftRegistry(reg);
+  S.me.giftBalance = (S.me.giftBalance || 0) + g.amount;
+  addHistory("gift", `Redeemed a $${g.amount} gift card`);
+  if (await saveMe()){ render(); toast(`$${g.amount} added to your balance!`, "ok"); confetti(1200); }
+}
+
+/* ---------- Tizzy K'ing (photo posts + monthly challenges) ---------- */
+function viewUgc(){
+  const ch = challenge();
+  const head = pageHead("Tizzy K'ing", "Share how you Tizzy K — earn rewards", "pink");
+  const challengeCard = `<div class="challenge"><div class="small" style="font-weight:800;letter-spacing:.08em">${esc(ch.month.toUpperCase())} CHALLENGE</div><div class="cTitle">${esc(ch.title)}</div><div>${esc(ch.ask)}</div>
+    <div class="small" style="margin-top:8px;opacity:.95">Post a photo → your first post each month earns a <b>free cereal topping</b>. Every post counts toward your Fan → Superfan → Ambassador badge.</div></div>`;
+  if (!S.me) return `<div class="screen">${head}${challengeCard}${needAccount("Sign up free to post your photos")}</div>`;
+  ensureExtras();
+  const posts = S.me.posts; const n = posts.length; const b = badgeFor(n); const nb = nextBadge(n);
+  const postedThisMonth = S.me.ugcMonths.includes(monthKey());
+  const counts = {}; MOMENTS.forEach(m => counts[m.id] = 0); posts.forEach(p => { if (counts[p.moment] != null) counts[p.moment]++; });
+  const sample = { home:38, go:27, shop:22, popup:13 };
+  const totals = MOMENTS.map(m => ({ ...m, c: sample[m.id] + counts[m.id] })); const tot = totals.reduce((a,x) => a + x.c, 0); const mx = Math.max(...totals.map(x => x.c));
+  return `<div class="screen">${head}${challengeCard}
+    <div class="card row" style="margin-top:12px"><div class="rIcon scoop">${ic("star")}</div><div class="grow"><b style="font-family:Poppins">${b ? b.name : "No badge yet"}</b><div class="small muted">${n} post${n===1?"":"s"}${nb ? ` · ${nb.n - n} more to ${nb.name}` : " · top badge reached!"}</div></div>${postedThisMonth ? `<span class="pill mint">Monthly bonus earned ✓</span>` : `<span class="pill">Bonus available</span>`}</div>
+    <div class="section"><h3>Post your photo</h3>
+    <form data-form="ugc" class="card" novalidate>
+      <label class="btn ghost fileBtn">${ic("camera")} ${S.ugcDraft ? "Change photo" : "Take or choose a photo"}<input type="file" accept="image/*" data-file="ugc"></label>
+      ${S.ugcDraft ? `<img class="ugcPreview" src="${S.ugcDraft}" alt="Your photo preview">` : ""}
+      <div class="field" style="margin-top:12px"><span>Where are you Tizzy K'ing?</span><div class="chips">${MOMENTS.map((m,i) => `<label class="chip"><input type="radio" name="moment" value="${m.id}" ${i===0?"checked":""}><span>${m.emoji} ${m.label}</span></label>`).join("")}</div></div>
+      <label class="field"><span>Caption <em>(optional)</em></span><input class="input" name="caption" maxlength="120" placeholder="Snow day = cereal day ❄️"></label>
+      <label class="check"><input type="checkbox" name="mine"> I took this photo (or have permission to share it).</label>
+      <label class="check"><input type="checkbox" name="repost"> Tizzy K's may repost it with credit to me.</label>
+      <div class="small muted" style="margin:6px 0 10px">Please don't post photos of children without a parent's OK. Posts are reviewed by our team before they're shared publicly.</div>
+      <div class="err" data-err="ugc"></div>
+      <button class="btn pink" type="submit">${ic("share")} Post to Tizzy K'ing</button>
+    </form></div>
+    ${n ? `<div class="section"><h3>My posts</h3><div class="ugcGrid">${posts.map(p => `<div class="ugcItem"><img src="${p.img}" alt="${esc(p.caption || "Tizzy K'ing photo")}"><div class="ugcMeta"><span>${(MOMENTS.find(m => m.id === p.moment)||{}).emoji||""} ${esc(p.caption || "")}</span><button class="iconBtn sm" data-act="share-post" data-id="${p.id}" aria-label="Share">${ic("share")}</button></div></div>`).join("")}</div></div>` : ""}
+    <div class="section"><h3>Where people Tizzy K <span class="small muted" style="font-family:'Open Sans';font-weight:600">this month · sample data</span></h3>
+      <div class="card bars">${totals.sort((a,b) => b.c - a.c).map(x => `<div class="bar"><div class="barTop"><span>${x.emoji} ${x.label}</span><span>${Math.round(x.c/tot*100)}%</span></div><div class="barTrack"><b style="width:${x.c/mx*100}%;background:var(--tq)"></b></div></div>`).join("")}</div>
+      <p class="small muted" style="margin-top:8px">Challenge results help Tizzy K's learn where and how fans enjoy their scoops.</p></div>
+  </div>`;
+}
+async function postUgc(d){
+  ensureExtras();
+  if (!S.ugcDraft) return setErr("ugc", "Add a photo first.");
+  if (!d.mine) return setErr("ugc", "Please confirm the photo is yours (or you have permission).");
+  if (!d.repost) return setErr("ugc", "Please allow Tizzy K's to repost it with credit — that's how challenges work.");
+  const p = { id:rid(8), img:S.ugcDraft, moment:d.moment || "home", caption:(d.caption||"").trim().slice(0,120), at:Date.now(), month:monthKey() };
+  S.me.posts.unshift(p); if (S.me.posts.length > 9) S.me.posts.length = 9;
+  let bonus = false;
+  if (!S.me.ugcMonths.includes(p.month)){ S.me.ugcMonths.push(p.month); grant("ugc", `${challenge().title} challenge`); bonus = true; }
+  addHistory("ugc", "Posted a Tizzy K'ing photo");
+  S.ugcDraft = null;
+  if (await saveMe()){ render(); window.scrollTo(0,0); confetti(1500);
+    toast(bonus ? (S.me.spoon ? "Posted! Your free cereal topping is in My Rewards 🎉" : "Posted! A free topping is waiting — link a spoon to unlock it.") : "Posted! Thanks for Tizzy K'ing 💙", "ok", 4500); }
+  else { S.me.posts.shift(); }
+}
+
+/* ---------- About ---------- */
+function viewAbout(){
+  return `<div class="screen">${pageHead("About Tizzy K's", "Cereal ice cream from Rhode Island", "tq")}
+    <div class="card center" style="padding:22px">${brandLogo(96)}<p style="margin:14px 0 0">Tizzy K's makes <b>cereal ice cream</b>: real cereal steeped in Rhode Island dairy, strained, and churned — then served in a cup or a blue waffle cone with cereal crunch and a mini crispy treat on top.</p></div>
+    <div class="section"><h3>Where to find us</h3><div class="card stack">
+      <div class="row"><span style="font-size:26px">📦</span><div class="grow"><b>Providence</b><div class="small muted">Our container shop by the Pedestrian Bridge</div></div></div>
+      <div class="row"><span style="font-size:26px">🚲</span><div class="grow"><b>Warren</b><div class="small muted">On the East Bay Bike Path</div></div></div>
+      <div class="row"><span style="font-size:26px">🚚</span><div class="grow"><b>The Tizzy Kar</b><div class="small muted">Our pop-up — campuses, markets and events. The only place to buy a Spoon Rewards spoon.</div></div></div>
+    </div><button class="btn ghost sm" style="margin-top:10px;width:100%" data-act="tab" data-tab="map">${ic("pin")} See the map</button></div>
+    <div class="section"><h3>Spoon Rewards is for everyone</h3><div class="card small">Students, families, locals and visitors are all welcome. Sign up free to vote and post; add a $5 spoon from the Tizzy Kar to earn punches and free scoops. We ask about school only to plan campus pop-ups — it's optional.</div></div>
+    <div class="section"><h3>Spread the word</h3><button class="btn pink" data-act="share-app">${ic("share")} Share Spoon Rewards</button></div>
+  </div>`;
+}
+
 /* ---------- Timers (DOM-only, no data writes) ---------- */
 let bannerTimer = null;
 function startBannerTimer(){
@@ -1596,7 +1968,7 @@ function confetti(ms){
 }
 
 /* ---------- Start ---------- */
-(function initTab(){ let s = false; try { s = sessionStorage.getItem("sr_session") === "1"; } catch(e){} const h = location.hash.slice(1); if (s && ["home","card","rewards","vote","profile","admin"].includes(h)) S.tab = h; })();
+(function initTab(){ let s = false; try { s = sessionStorage.getItem("sr_session") === "1"; } catch(e){} const h = location.hash.slice(1); if (s && ["home","card","rewards","vote","profile","admin","menu","order","map","gifts","ugc","about"].includes(h)) S.tab = h; })();
 const flipStyle = document.createElement("style"); flipStyle.textContent = ".flip{transform:scaleX(-1)}"; document.head.appendChild(flipStyle);
 boot();
 </script>
