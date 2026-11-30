@@ -371,6 +371,15 @@ a{color:var(--tq-d)} .link{color:var(--tq-d)}
 .exTile.tq{background:var(--tq);box-shadow:0 4px 0 var(--tq-d)} .exTile.pk{background:var(--pk);box-shadow:0 4px 0 var(--pk-d)}
 .exTile:active{transform:translateY(3px);box-shadow:none}
 .exEmoji{font-size:26px;line-height:1}
+.explore .exTile:last-child:nth-child(3n+1){grid-column:span 3;flex-direction:row;gap:10px;min-height:60px}
+.merchEmo{width:52px;height:52px;border-radius:16px;background:#FFD3E2;display:grid;place-items:center;font-size:28px;flex:none}
+.mBar{height:8px;border-radius:5px;background:rgba(7,116,112,.12);overflow:hidden;margin:6px 0 3px}
+.mBar b{display:block;height:100%;background:var(--pk);border-radius:5px}
+.rIcon.merch{background:#FFD3E2;color:var(--pk)}
+.ptsCard{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--tq);color:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 5px 0 var(--tq-d);position:relative;overflow:hidden}
+.ptsCard::after{content:"";position:absolute;inset:0;background:var(--cereal) 0 0/150px;opacity:.35;pointer-events:none}
+.ptsCard>*{position:relative;z-index:1}
+.ptsBig{font-family:Poppins;font-weight:700;font-size:40px;line-height:1.1}
 .menuGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .menuItem{background:var(--cardbg);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
 .menuItem span,.menuEmo{font-size:24px}
@@ -453,6 +462,7 @@ const REWARD_TYPES = {
   scoop:    { title: "Free Scoop",          desc: "Any cereal flavor in a cup or blue waffle cone — cereal crunch & crispy treat on top.", icon: "cone",   how: "Fill all 10 punches on your card." },
   ten:      { title: "10% Off Next Order",  desc: "10% off your whole order.",                            icon: "tag",    how: "Reach 5 punches on your card." },
   bday:     { title: "Birthday Reward",     desc: "A free birthday scoop with extra cereal crunch — on us!",  icon: "cake",   how: "Add your birthday to your profile. It unlocks during your birthday month." },
+  merch:    { title: "Merch reward", desc: "Tizzy K's merch redeemed with Spoon Points.", icon: "gift", how: "Redeem Spoon Points for merch." },
   ugc:      { title: "Tizzy K'ing Bonus",  desc: "A free cereal topping — thanks for sharing your photo!", icon: "star", how: "Post a photo to this month's Tizzy K'ing challenge." },
   referral: { title: "Referral Bonus",      desc: "Extra cereal crunch on your next scoop.",                   icon: "people", how: "Share your referral code. You and your friend each get one." }
 };
@@ -753,7 +763,7 @@ function subscribeReferrals(){
     if (!S.me) return;
     const fresh = snap.docs.filter(d => d.id !== S.uid && !S.me.referral.credited.includes(d.id));
     if (!fresh.length) return;
-    fresh.forEach(d => { S.me.referral.credited.push(d.id); grant("referral", "A friend joined with your code"); });
+    fresh.forEach(d => { S.me.referral.credited.push(d.id); grant("referral", "A friend joined with your code"); awardPoints(POINTS.referral, "friend joined"); });
     saveMe(); toast("🎉 A friend joined with your code — Referral Bonus added!", "ok", 4500); requestRender();
   }, () => {});
 }
@@ -794,7 +804,7 @@ function render(){
   else if (S.phase === "signup") html = viewSignup();
   else {
     const tab = S.tab === "admin" && !S.isAdmin ? "home" : S.tab;
-    const views = { home:viewHome, card:viewCard, rewards:viewRewards, vote:viewVote, profile:viewProfile, admin:viewAdmin, menu:viewMenu, order:viewOrder, map:viewMap, gifts:viewGifts, ugc:viewUgc, about:viewAbout };
+    const views = { home:viewHome, card:viewCard, rewards:viewRewards, vote:viewVote, profile:viewProfile, admin:viewAdmin, menu:viewMenu, order:viewOrder, merch:viewMerch, map:viewMap, gifts:viewGifts, ugc:viewUgc, about:viewAbout };
     html = (views[tab] || viewHome)() + viewTabbar(PAGE_TABS.includes(tab) ? "home" : tab);
   }
   if (S.sheet) html += viewSheet();
@@ -908,6 +918,7 @@ function viewHome(){
         <div class="progressLabels"><span>0</span><span>5 · 10% off</span><span>10 · Free scoop</span></div>
       </div>` : `<div class="card soft center"><h3 style="justify-content:center">Join the fun — it's free</h3><p class="muted small" style="margin:4px 0 12px">Sign up to vote on flavors and pop-ups. Add a ${esc(spoonPrice() || "$5")} spoon from the Tizzy Kar pop-up anytime to earn rewards.</p><button class="btn blue" data-act="signup">Sign Up with Email</button></div>`}
     </div>
+    ${S.me ? `<div class="section">${pointsCard(true)}</div>` : ""}
     ${items("shops").length ? `<div class="section"><h3>Our scoop shops</h3><div class="card stack">${items("shops").map(s => `<div class="event"><div class="date" style="background:rgba(255,107,107,.12);color:var(--pink)">${ic("pin")}</div><div class="grow"><b>${esc(s.name)}</b><div class="small muted">${esc(s.note||"")}</div>${s.address ? `<a class="small" style="font-weight:600" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.address)}" target="_blank" rel="noopener">${esc(s.address)} →</a>` : ""}</div></div>`).join("")}</div></div>` : ""}
     <div class="section">
       <h3>Upcoming events</h3>
@@ -955,12 +966,12 @@ function viewRewards(){
   if (!S.me) return `<div class="screen">${header("My Rewards", "", "mint")}${needAccount("Rewards you earn show up here")}</div>`;
   if (!S.me.spoon){ const held = S.me.rewards.filter(r => r.status === "available").length;
     return `<div class="screen">${header("My Rewards", "For Spoon Rewards members", "mint")}${held ? `<div class="notice">${ic("gift")}<div>You have <b>${held}</b> reward${held>1?"s":""} waiting — link a spoon to unlock ${held>1?"them":"it"}.</div></div>` : ""}${joinCard()}
-      <div class="section"><h3>What members get</h3><div class="stack">${Object.entries(REWARD_TYPES).map(([k,t]) => `<div class="card reward"><div class="rIcon ${k}">${ic(t.icon)}</div><div class="grow"><h4>${t.title}</h4><div class="small muted">${t.how}</div></div></div>`).join("")}</div></div></div>`; }
+      <div class="section"><h3>What members get</h3><div class="stack">${Object.entries(REWARD_TYPES).filter(([k]) => k !== "merch").map(([k,t]) => `<div class="card reward"><div class="rIcon ${k}">${ic(t.icon)}</div><div class="grow"><h4>${t.title}</h4><div class="small muted">${t.how}</div></div></div>`).join("")}<div class="card reward"><div class="rIcon merch">${ic("gift")}</div><div class="grow"><h4>Spoon Points merch</h4><div class="small muted">Earn points on purchases, votes, photos and referrals — redeem for a tote (150), hat (250) or tee (300).</div></div><button class="btn ghost sm" data-act="tab" data-tab="merch">See all</button></div></div></div></div>`; }
   const avail = S.me.rewards.filter(r => r.status === "available");
   const used = S.me.rewards.filter(r => r.status === "redeemed").sort((a,b) => b.redeemedAt - a.redeemedAt);
   return `<div class="screen">
     ${header("My Rewards", avail.length ? `${avail.length} ready to claim` : "Keep scooping to unlock rewards", "mint")}
-    <div class="stack">${Object.entries(REWARD_TYPES).map(([k, t]) => {
+    <div class="stack">${Object.entries(REWARD_TYPES).filter(([k]) => k !== "merch").map(([k, t]) => {
       const mine = avail.filter(r => r.type === k);
       return `<div class="card reward">
         <div class="rIcon ${k}">${ic(t.icon)}</div>
@@ -968,6 +979,7 @@ function viewRewards(){
           <div class="small muted">${mine.length ? t.desc : t.how}</div></div>
         ${mine.length ? `<button class="btn mint sm" data-act="claim" data-id="${mine[0].id}">Claim Now</button>` : `<span class="pill">Locked</span>`}
       </div>`; }).join("")}</div>
+    <div class="section"><h3>Spoon Points merch <button class="link small" style="padding:0" data-act="tab" data-tab="merch">How to earn →</button></h3>${pointsCard(false)}<div class="stack" style="margin-top:10px">${MERCH.map(merchRow).join("")}</div></div>
     <div class="section"><h3>Redeemed rewards</h3>
       ${used.length ? `<div class="card">${used.map(r => `<div class="histItem"><div class="hDot rIcon ${r.type}">${ic(REWARD_TYPES[r.type]?.icon || "gift")}</div><div class="grow"><b>${esc(r.title)}</b><div class="small muted">${fmtDate(r.redeemedAt)} · ${fmtTime(r.redeemedAt)} · code ${esc(r.code||"")}</div></div></div>`).join("")}</div>`
         : `<div class="card soft empty"><div class="e">🎁</div>No rewards redeemed yet.</div>`}
@@ -1008,9 +1020,9 @@ function viewProfile(){
   if (!S.me) return `<div class="screen">${header("My Account")}${needAccount("Make it yours")}<div class="center" style="margin-top:12px"><button class="link" data-act="to-welcome">Back to welcome screen</button></div></div>`;
   const pr = S.me.profile; const bd = parseYmd(pr.birthday);
   const h = S.me.history;
-  const lists = { purchases: h.filter(x => x.type === "punch" || x.type === "spoon" || x.type === "order"), rewards: h.filter(x => x.type === "redeemed" || x.type === "earned" || x.type === "gift" || x.type === "ugc"), votes: h.filter(x => x.type === "vote") };
+  const lists = { purchases: h.filter(x => x.type === "punch" || x.type === "spoon" || x.type === "order"), rewards: h.filter(x => x.type === "redeemed" || x.type === "earned" || x.type === "gift" || x.type === "ugc" || x.type === "points"), votes: h.filter(x => x.type === "vote") };
   const cur = lists[S.activityTab] || [];
-  const dot = { order:["cone","rgba(255,107,107,.14)","var(--pink)"], gift:["gift","rgba(78,205,196,.16)","#1E9C93"], ugc:["star","rgba(255,107,107,.14)","var(--pink)"], punch:["spoon","rgba(255,107,107,.14)","var(--pink)"], spoon:["spoon","rgba(74,144,226,.14)","var(--blue)"], earned:["gift","rgba(78,205,196,.16)","#1E9C93"], redeemed:["check","rgba(78,205,196,.16)","#1E9C93"], vote:["vote","rgba(74,144,226,.14)","var(--blue)"] };
+  const dot = { points:["star","rgba(255,209,102,.3)","#B07A00"], order:["cone","rgba(255,107,107,.14)","var(--pink)"], gift:["gift","rgba(78,205,196,.16)","#1E9C93"], ugc:["star","rgba(255,107,107,.14)","var(--pink)"], punch:["spoon","rgba(255,107,107,.14)","var(--pink)"], spoon:["spoon","rgba(74,144,226,.14)","var(--blue)"], earned:["gift","rgba(78,205,196,.16)","#1E9C93"], redeemed:["check","rgba(78,205,196,.16)","#1E9C93"], vote:["vote","rgba(74,144,226,.14)","var(--blue)"] };
   return `<div class="screen">
     ${header("My Account")}
     <div class="card center">
@@ -1138,6 +1150,12 @@ function viewSheet(){
         <div class="err" data-err="relink"></div>
         <button class="btn blue" type="submit" style="margin-top:10px">${sp ? "Link new spoon" : "Link my spoon"}</button>
       </form>`;
+  } else if (s.type === "redeem-merch"){
+    const it = MERCH.find(m => m.id === s.id); center = true;
+    body = `<div class="center"><div style="font-size:52px">${it.emoji}</div><h2>Redeem ${esc(it.name)}?</h2>
+      <p class="muted" style="margin:6px 0 14px">Uses <b>${it.cost}</b> of your ${pts()} Spoon Points. Pick it up at a shop or the Tizzy Kar.</p>
+      ${it.sizes ? `<label class="field" style="text-align:left"><span>Size</span><select class="input" name="merch-size"><option value="">Choose a size…</option>${it.sizes.map(z => `<option>${z}</option>`).join("")}</select></label>` : ""}
+      <button class="btn pink" data-act="do-redeem-merch" data-id="${it.id}">Redeem for ${it.cost} points</button><button class="link" data-act="close">Not yet</button></div>`;
   } else if (s.type === "delete-account"){
     center = true;
     body = `<div class="center"><div style="font-size:40px">🗑️</div><h2>Delete your account?</h2><p class="muted" style="margin:6px 0 18px">This erases your profile, punch card, rewards and votes${S.me?.spoon ? ", and frees your spoon so it can be linked again" : ""}. It can't be undone.</p>
@@ -1297,6 +1315,17 @@ document.addEventListener("click", async ev => {
       const id = t.dataset.id; try { await S.db.doc("spoonOwners/"+id).delete(); S.admin.lookup = Object.assign({}, S.admin.lookup, { owner:null, unlinked:true }); toast("Spoon unlinked. The member can link a new one.", "ok"); render(); }
       catch(e){ writeFailed(e); } break; }
     case "copy": copyText(t.dataset.text, "Copied — paste it anywhere to share."); break;
+    case "redeem-merch": { if (!requireMe()) return; const it = MERCH.find(m => m.id === t.dataset.id); if (!it) break; if (pts() < it.cost) { toast(`You need ${it.cost - pts()} more points.`, "bad"); break; } S.sheet = { type:"redeem-merch", id:it.id }; render(); break; }
+    case "do-redeem-merch": {
+      const it = MERCH.find(m => m.id === t.dataset.id); if (!it || pts() < it.cost){ S.sheet = null; render(); break; }
+      const sizeEl = app.querySelector('[name="merch-size"]'); const size = it.sizes ? (sizeEl && sizeEl.value) : "";
+      if (it.sizes && !size){ toast("Pick a size first.", "bad"); break; }
+      const before = clone(S.me);
+      S.me.points -= it.cost;
+      S.me.rewards.unshift({ id:rid(8), type:"merch", item:it.id, title:it.name + (size ? ` (${size})` : ""), size, status:"available", earnedAt:Date.now(), note:it.desc });
+      addHistory("points", `−${it.cost} points · redeemed ${it.name}${size ? " (" + size + ")" : ""}`);
+      if (await saveMe()){ S.sheet = null; render(); confetti(1800); toast(`${it.name} redeemed! Show "Claim" at the counter to pick it up.`, "ok", 4500); } else { S.me = before; render(); }
+      break; }
     case "share-app": shareIt("I'm using Tizzy K's Spoon Rewards — vote on cereal ice cream flavors and earn free scoops! 🥣🍦"); break;
     case "share-progress": shareIt(`I'm ${10 - (S.me?.punches||0)} punches away from a free scoop at Tizzy K's! 🥄🍦`); break;
     case "share-vote": shareIt(`I just voted for ${t.dataset.name} at Tizzy K's — cast your vote! 🗳️🍦`); break;
@@ -1453,7 +1482,7 @@ async function applyReferral(raw, errKey){
     catch(e){ return fail("Couldn't check that code right now. Try again."); }
     try { await S.db.doc("referrals/"+S.uid).set(memberDoc({ referredBy:code })); } catch(e){ writeFailed(e); return; }
   } else if (code !== "SR-DEMO1") return fail("In preview mode, try the code SR-DEMO1.");
-  S.me.referral.usedCode = code; grant("referral", "Welcome gift for joining with a friend's code");
+  S.me.referral.usedCode = code; grant("referral", "Welcome gift for joining with a friend's code"); awardPoints(POINTS.referral, "joined with a friend's code");
   await saveMe(); S.sheet = null; toast("Referral applied — a Referral Bonus is in your rewards!", "ok", 4000); render();
 }
 
@@ -1532,10 +1561,11 @@ async function addPunch(code){
   const m = S.me; const before = clone(m);
   m.punches += 1; m.lifetimePunches += 1; m.lastPunchAt = Date.now();
   addHistory("punch", `Purchase logged · punch ${m.punches} of 10`, { code });
-  let msg = `Punch added! ${10 - m.punches} to go for a free scoop.`;
+  let msg = `Punch added (+${POINTS.purchase} points)! ${10 - m.punches} to go for a free scoop.`;
   if (m.punches === 5){ grant("ten", "Halfway there!"); msg = "Halfway! 10% Off Next Order unlocked 🎉"; }
   const complete = m.punches >= 10;
   if (complete){ grant("scoop", "Punch card complete"); m.cardsCompleted += 1; m.punches = 0; }
+  awardPoints(POINTS.purchase, "purchase");
   const ok = await saveMe();
   if (!ok){ S.me = before; render(); return; }
   S.sheet = null; S.tab = "card"; S.justPunched = complete ? -1 : m.punches - 1;
@@ -1600,8 +1630,8 @@ async function castVote(kind, id){
     try { await S.db.doc("ballots/"+S.uid).set(ballot); } catch(e){ return writeFailed(e); }
     const mine = S.ballots.find(b => b._id === S.uid); if (mine) Object.assign(mine, ballot); else S.ballots.push(Object.assign({ _id:S.uid }, ballot));
   } else { S.previewBallot = ballot; try { localStorage.setItem("sr_preview_ballot", JSON.stringify(ballot)); } catch(e){} }
-  addHistory("vote", `Voted: ${name}`); saveMe();
-  toast(`Thanks for voting for ${name}!`, "ok"); confetti(900);
+  addHistory("vote", `Voted: ${name}`); awardPoints(POINTS.vote, "vote"); saveMe();
+  toast(`Thanks for voting for ${name}! +${POINTS.vote} points`, "ok"); confetti(900);
 }
 
 /* ---------- Admin actions ---------- */
@@ -1655,13 +1685,14 @@ async function copyText(text, okMsg){ try { await navigator.clipboard.writeText(
    ========================================================= */
 const EXPLORE = [
   { tab:"order", emoji:"🍨", label:"Order Ahead", color:"tq" },
+  { tab:"merch", emoji:"👕", label:"Merch", color:"pk" },
   { tab:"menu",  emoji:"📋", label:"Menu", color:"pk" },
   { tab:"map",   emoji:"🗺️", label:"Pop-up Map", color:"tq" },
   { tab:"ugc",   emoji:"📸", label:"Tizzy K'ing", color:"pk" },
   { tab:"gifts", emoji:"🎁", label:"Gift Cards", color:"tq" },
   { tab:"about", emoji:"💙", label:"About Us", color:"pk" }
 ];
-const PAGE_TABS = ["menu","order","map","gifts","ugc","about"];
+const PAGE_TABS = ["menu","order","map","gifts","ugc","about","merch"];
 
 const MENU = {
   classics: [
@@ -1872,13 +1903,13 @@ function viewUgc(){
     <div class="small" style="margin-top:8px;opacity:.95">Post a photo → your first post each month earns a <b>free cereal topping</b>. Every post counts toward your Fan → Superfan → Ambassador badge.</div></div>`;
   if (!S.me) return `<div class="screen">${head}${challengeCard}${needAccount("Sign up free to post your photos")}</div>`;
   ensureExtras();
-  const posts = S.me.posts; const n = posts.length; const b = badgeFor(n); const nb = nextBadge(n);
+  const posts = S.me.posts; const n = S.me.postCount || posts.length; const b = badgeFor(n); const nb = nextBadge(n);
   const postedThisMonth = S.me.ugcMonths.includes(monthKey());
   const counts = {}; MOMENTS.forEach(m => counts[m.id] = 0); posts.forEach(p => { if (counts[p.moment] != null) counts[p.moment]++; });
   const sample = { home:38, go:27, shop:22, popup:13 };
   const totals = MOMENTS.map(m => ({ ...m, c: sample[m.id] + counts[m.id] })); const tot = totals.reduce((a,x) => a + x.c, 0); const mx = Math.max(...totals.map(x => x.c));
   return `<div class="screen">${head}${challengeCard}
-    <div class="card row" style="margin-top:12px"><div class="rIcon scoop">${ic("star")}</div><div class="grow"><b style="font-family:Poppins">${b ? b.name : "No badge yet"}</b><div class="small muted">${n} post${n===1?"":"s"}${nb ? ` · ${nb.n - n} more to ${nb.name}` : " · top badge reached!"}</div></div>${postedThisMonth ? `<span class="pill mint">Monthly bonus earned ✓</span>` : `<span class="pill">Bonus available</span>`}</div>
+    <div class="card row" style="margin-top:12px"><div class="rIcon scoop">${ic("star")}</div><div class="grow"><b style="font-family:Poppins">${b ? b.name : "No badge yet"}</b><div class="small muted">${n} post${n===1?"":"s"}${nb ? ` · ${nb.n - n} more to ${nb.name}` : " · Ambassador — top badge!"}</div></div>${postedThisMonth ? `<span class="pill mint">Monthly bonus earned ✓</span>` : `<span class="pill">Bonus available</span>`}</div>
     <div class="section"><h3>Post your photo</h3>
     <form data-form="ugc" class="card" novalidate>
       <label class="btn ghost fileBtn">${ic("camera")} ${S.ugcDraft ? "Change photo" : "Take or choose a photo"}<input type="file" accept="image/*" data-file="ugc"></label>
@@ -1904,12 +1935,14 @@ async function postUgc(d){
   if (!d.repost) return setErr("ugc", "Please allow Tizzy K's to repost it with credit — that's how challenges work.");
   const p = { id:rid(8), img:S.ugcDraft, moment:d.moment || "home", caption:(d.caption||"").trim().slice(0,120), at:Date.now(), month:monthKey() };
   S.me.posts.unshift(p); if (S.me.posts.length > 9) S.me.posts.length = 9;
+  S.me.postCount = (S.me.postCount || 0) + 1;
+  awardPoints(POINTS.photo, "Tizzy K'ing photo");
   let bonus = false;
   if (!S.me.ugcMonths.includes(p.month)){ S.me.ugcMonths.push(p.month); grant("ugc", `${challenge().title} challenge`); bonus = true; }
   addHistory("ugc", "Posted a Tizzy K'ing photo");
   S.ugcDraft = null;
   if (await saveMe()){ render(); window.scrollTo(0,0); confetti(1500);
-    toast(bonus ? (S.me.spoon ? "Posted! Your free cereal topping is in My Rewards 🎉" : "Posted! A free topping is waiting — link a spoon to unlock it.") : "Posted! Thanks for Tizzy K'ing 💙", "ok", 4500); }
+    toast(bonus ? (S.me.spoon ? `Posted! +${POINTS.photo} points and a free cereal topping in My Rewards 🎉` : "Posted! A free topping is waiting — link a spoon to unlock it.") : "Posted! Thanks for Tizzy K'ing 💙", "ok", 4500); }
   else { S.me.posts.shift(); }
 }
 
@@ -1924,6 +1957,53 @@ function viewAbout(){
     </div><button class="btn ghost sm" style="margin-top:10px;width:100%" data-act="tab" data-tab="map">${ic("pin")} See the map</button></div>
     <div class="section"><h3>Spoon Rewards is for everyone</h3><div class="card small">Students, families, locals and visitors are all welcome. Sign up free to vote and post; add a $5 spoon from the Tizzy Kar to earn punches and free scoops. We ask about school only to plan campus pop-ups — it's optional.</div></div>
     <div class="section"><h3>Spread the word</h3><button class="btn pink" data-act="share-app">${ic("share")} Share Spoon Rewards</button></div>
+  </div>`;
+}
+
+
+/* ---------- Spoon Points & merch ---------- */
+const POINTS = { purchase:10, vote:5, photo:15, referral:25 };
+const MERCH = [
+  { id:"tote", name:"Tizzy K's tote", emoji:"👜", desc:"Turquoise canvas tote — fits a pint and a cereal box.", cost:150, sizes:null },
+  { id:"hat",  name:"Tizzy K's hat",  emoji:"🧢", desc:"Pink dad hat with the embroidered Tizzy K's logo. Adjustable.", cost:250, sizes:null },
+  { id:"tee",  name:"Tizzy K's tee",  emoji:"👕", desc:"Soft tee with the Tizzy K's cone logo.", cost:300, sizes:["S","M","L","XL","XXL"] }
+];
+function pts(){ return S.me?.points || 0; }
+/* Adds Spoon Points. Call before saveMe(). */
+function awardPoints(n, reason){ if (!S.me || !n) return; S.me.points = (S.me.points || 0) + n; S.me.pointsEarned = (S.me.pointsEarned || 0) + n; addHistory("points", `+${n} points · ${reason}`); }
+function pointsCard(compact){
+  const next = MERCH.find(m => m.cost > pts());
+  return `<div class="ptsCard"><div><div class="small" style="font-weight:800;letter-spacing:.08em">SPOON POINTS</div><div class="ptsBig">${pts()}</div>
+    <div class="small">${next ? `${next.cost - pts()} more for a ${next.name.replace("Tizzy K's ","")}` : "You can redeem any merch item!"}</div></div>
+    ${compact ? `<button class="btn white sm" data-act="tab" data-tab="merch">Shop merch</button>` : ""}</div>`;
+}
+function merchRow(item){
+  const have = pts(); const can = have >= item.cost; const pct = Math.min(100, Math.round(have / item.cost * 100));
+  const r = (S.me?.rewards || []).find(x => x.type === "merch" && x.item === item.id && x.status === "available");
+  return `<div class="card reward merchRow">
+    <div class="merchEmo">${item.emoji}</div>
+    <div class="grow"><h4>${esc(item.name)}</h4><span class="pill pink" style="margin:4px 0 2px">${item.cost} points</span>
+      <div class="small muted">${esc(item.desc)}</div>
+      ${r ? `<div class="small" style="font-weight:700;color:#1E8C84;margin-top:4px">Redeemed${r.size ? " · size " + esc(r.size) : ""} — pick it up at the counter</div>`
+        : `<div class="mBar"><b style="width:${pct}%"></b></div><div class="small muted">${Math.min(have, item.cost)}/${item.cost} points</div>`}
+    </div>
+    ${r ? `<button class="btn mint sm" data-act="claim" data-id="${r.id}">Claim</button>`
+      : S.me ? `<button class="btn ${can ? "pink" : "ghost"} sm" data-act="redeem-merch" data-id="${item.id}" ${can ? "" : "disabled"}>Redeem</button>` : ""}
+  </div>`;
+}
+function viewMerch(){
+  const head = pageHead("Merch", "Turn Spoon Points into hats, totes & tees", "pink");
+  const how = `<div class="section"><h3>How to earn points</h3><div class="card">
+    <div class="kv"><span>🥄 Every purchase (scan your spoon)</span><span>+${POINTS.purchase}</span></div>
+    <div class="kv"><span>🗳️ Each weekly vote</span><span>+${POINTS.vote}</span></div>
+    <div class="kv"><span>📸 Each Tizzy K'ing photo post</span><span>+${POINTS.photo}</span></div>
+    <div class="kv"><span>👯 A friend joins with your code</span><span>+${POINTS.referral}</span></div>
+  </div><p class="small muted" style="margin-top:8px">Points are on top of your punch card — every purchase still earns a punch toward free scoops. Redeemed merch is picked up at a shop or the Tizzy Kar.</p></div>`;
+  if (!S.me) return `<div class="screen">${head}<div class="stack">${MERCH.map(merchRow).join("")}</div>${how}${needAccount("Sign up free to start earning points")}</div>`;
+  return `<div class="screen">${head}${pointsCard(false)}
+    ${!S.me.spoon ? `<div class="notice">${ic("spoon")}<div>Votes and photos earn points right away. Link a spoon from the Tizzy Kar to earn +${POINTS.purchase} on every purchase.</div></div>` : ""}
+    <div class="section"><h3>Redeem</h3><div class="stack">${MERCH.map(merchRow).join("")}</div></div>
+    ${how}
   </div>`;
 }
 
@@ -1968,7 +2048,7 @@ function confetti(ms){
 }
 
 /* ---------- Start ---------- */
-(function initTab(){ let s = false; try { s = sessionStorage.getItem("sr_session") === "1"; } catch(e){} const h = location.hash.slice(1); if (s && ["home","card","rewards","vote","profile","admin","menu","order","map","gifts","ugc","about"].includes(h)) S.tab = h; })();
+(function initTab(){ let s = false; try { s = sessionStorage.getItem("sr_session") === "1"; } catch(e){} const h = location.hash.slice(1); if (s && ["home","card","rewards","vote","profile","admin","menu","order","map","gifts","ugc","about","merch"].includes(h)) S.tab = h; })();
 const flipStyle = document.createElement("style"); flipStyle.textContent = ".flip{transform:scaleX(-1)}"; document.head.appendChild(flipStyle);
 boot();
 </script>
