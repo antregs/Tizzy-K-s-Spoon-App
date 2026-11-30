@@ -12,8 +12,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Pacifico&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script defer src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
@@ -398,6 +396,9 @@ a{color:var(--tq-d)} .link{color:var(--tq-d)}
 .step i{display:block;height:6px;border-radius:3px;background:rgba(7,116,112,.15);margin-bottom:4px}
 .step.on i{background:var(--pk)}
 .mapBox{height:300px;border-radius:20px;overflow:hidden;border:4px solid var(--tq);background:#BFF1EE;position:relative;z-index:0}
+.mapBox.mini{height:220px;margin-bottom:6px}
+.mapLoading{display:grid;place-items:center;height:100%;font-weight:700;color:#077470;font-size:14px}
+.leaflet-container{font:inherit}
 .pin{width:22px;height:22px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .legend{display:flex;gap:16px;font-size:12px;font-weight:700;margin-top:8px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
@@ -813,7 +814,7 @@ function render(){
   app.innerHTML = html;
   window.scrollTo(0, y);
   startBannerTimer(); startClock();
-  if (S.phase === "app" && S.tab === "map") initMap(); else if (mapObj){ try { mapObj.remove(); } catch(e){} mapObj = null; }
+  if (S.phase === "app") initMaps();
 }
 
 function viewSplash(){
@@ -919,7 +920,7 @@ function viewHome(){
       </div>` : `<div class="card soft center"><h3 style="justify-content:center">Join the fun — it's free</h3><p class="muted small" style="margin:4px 0 12px">Sign up to vote on flavors and pop-ups. Add a ${esc(spoonPrice() || "$5")} spoon from the Tizzy Kar pop-up anytime to earn rewards.</p><button class="btn blue" data-act="signup">Sign Up with Email</button></div>`}
     </div>
     ${S.me ? `<div class="section">${pointsCard(true)}</div>` : ""}
-    ${items("shops").length ? `<div class="section"><h3>Our scoop shops</h3><div class="card stack">${items("shops").map(s => `<div class="event"><div class="date" style="background:rgba(255,107,107,.12);color:var(--pink)">${ic("pin")}</div><div class="grow"><b>${esc(s.name)}</b><div class="small muted">${esc(s.note||"")}</div>${s.address ? `<a class="small" style="font-weight:600" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.address)}" target="_blank" rel="noopener">${esc(s.address)} →</a>` : ""}</div></div>`).join("")}</div></div>` : ""}
+    ${items("shops").length ? `<div class="section"><h3>Our scoop shops</h3><div class="tkMap mapBox mini" role="region" aria-label="Interactive map of Tizzy K's shops and pop-ups"></div><div class="legend" style="margin-bottom:10px"><span><i style="background:var(--pk)"></i>Scoop shops</span><span><i style="background:var(--tq)"></i>Pop-up spots</span><button class="link small" style="padding:0;margin-left:auto" data-act="tab" data-tab="map">Full map →</button></div><div class="card stack">${items("shops").map(s => `<div class="event"><div class="date" style="background:rgba(255,107,107,.12);color:var(--pink)">${ic("pin")}</div><div class="grow"><b>${esc(s.name)}</b><div class="small muted">${esc(s.note||"")}</div>${s.address ? `<a class="small" style="font-weight:600" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.address)}" target="_blank" rel="noopener">${esc(s.address)} →</a>` : ""}</div></div>`).join("")}</div></div>` : ""}
     <div class="section">
       <h3>Upcoming events</h3>
       ${events.length ? `<div class="card stack">${events.map(e => { const d = parseYmd(e.date); return `<div class="event"><div class="date"><small>${d ? d.toLocaleDateString(undefined,{month:"short"}) : "TBA"}</small><b>${d ? d.getDate() : "–"}</b></div><div class="grow"><b>${esc(e.title)}</b><div class="small muted">${esc([e.time, e.place].filter(Boolean).join(" · "))}</div></div></div>`; }).join("")}</div>`
@@ -1809,13 +1810,12 @@ async function placeOrder(d, f){
 }
 
 /* ---------- Pop-up map ---------- */
-let mapObj = null;
 function viewMap(){
   const pops = items("popups"); const shops = items("shops");
   const now = ymd(new Date());
   const events = items("events").filter(e => !e.date || e.date >= now).sort((a,b) => String(a.date).localeCompare(String(b.date))).slice(0,6);
   return `<div class="screen">${pageHead("Pop-up Map", "Where to find Tizzy K's", "tq")}
-    <div id="map" class="mapBox" aria-label="Map of Tizzy K's shops and pop-up locations"></div>
+    <div id="map" class="tkMap mapBox" role="region" aria-label="Interactive map of Tizzy K's shops and pop-up locations"></div>
     <div class="legend"><span><i style="background:var(--pk)"></i>Scoop shops</span><span><i style="background:var(--tq)"></i>Pop-up spots</span></div>
     <div class="section"><h3>Next Tizzy Kar stops</h3>
       ${events.length ? `<div class="card stack">${events.map(e => { const d = parseYmd(e.date); return `<div class="event"><div class="date"><small>${d ? d.toLocaleDateString(undefined,{month:"short"}) : "TBA"}</small><b>${d ? d.getDate() : "–"}</b></div><div class="grow"><b>${esc(e.title)}</b><div class="small muted">${esc([e.time, e.place].filter(Boolean).join(" · "))}</div></div></div>`; }).join("")}</div>` : `<div class="card soft empty">No stops scheduled yet.</div>`}
@@ -1826,23 +1826,62 @@ function viewMap(){
     <button class="btn pink" style="margin-top:18px" data-act="tab" data-tab="vote">${ic("vote")} Vote where we pop up next</button>
   </div>`;
 }
-function initMap(){
-  const el = document.getElementById("map");
-  if (mapObj){ try { mapObj.remove(); } catch(e){} mapObj = null; }
-  if (!el) return;
-  if (typeof window.L === "undefined"){ el.innerHTML = `<div class="empty small">Map is loading… if it doesn't appear, use the Directions links below.</div>`; setTimeout(() => { if (document.getElementById("map") && window.L) initMap(); }, 1500); return; }
-  mapObj = L.map(el, { scrollWheelZoom:false, attributionControl:true });
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom:18, attribution:"© OpenStreetMap contributors" }).addTo(mapObj);
+/* Interactive map: Leaflet loaded on demand from 3 CDNs, with a Google Maps fallback */
+const LEAFLET_SRC = [
+  { js:"https://unpkg.com/leaflet@1.9.4/dist/leaflet.js", css:"https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" },
+  { js:"https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js", css:"https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" },
+  { js:"https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js", css:"https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" }
+];
+let leafletPromise = null, mapsFailed = false, liveMaps = [];
+function loadLeaflet(){
+  if (window.L && window.L.map) return Promise.resolve();
+  if (leafletPromise) return leafletPromise;
+  const tryOne = (i) => new Promise((resolve, reject) => {
+    if (i >= LEAFLET_SRC.length) return reject(new Error("no map library"));
+    const src = LEAFLET_SRC[i];
+    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = src.css; document.head.appendChild(css);
+    const s = document.createElement("script"); s.src = src.js; s.async = true;
+    const t = setTimeout(() => { s.onload = s.onerror = null; resolve(tryOne(i + 1)); }, 7000);
+    s.onload = () => { clearTimeout(t); window.L && window.L.map ? resolve() : resolve(tryOne(i + 1)); };
+    s.onerror = () => { clearTimeout(t); resolve(tryOne(i + 1)); };
+    document.head.appendChild(s);
+  });
+  leafletPromise = tryOne(0).catch(e => { mapsFailed = true; leafletPromise = null; throw e; });
+  return leafletPromise;
+}
+function mapFallback(el){
+  el.innerHTML = `<iframe title="Map of Tizzy K's Cereal Ice Cream" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="border:0;width:100%;height:100%" src="https://www.google.com/maps?q=${encodeURIComponent("Tizzy K's Cereal Ice Cream, Rhode Island")}&output=embed"></iframe>`;
+}
+function buildMap(el){
+  const m = L.map(el, { scrollWheelZoom:false, attributionControl:true, tap:true });
+  let errors = 0, switched = false;
+  const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom:19, attribution:"© OpenStreetMap contributors" });
+  osm.on("tileerror", () => {   // OSM busy or blocked → switch to CARTO tiles
+    if (++errors < 4 || switched) return; switched = true; m.removeLayer(osm);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { maxZoom:19, attribution:"© OpenStreetMap contributors © CARTO" }).addTo(m);
+  });
+  osm.addTo(m);
   const pts = [];
   const add = (l, color, kind) => {
     const c = LOCS[l.id]; if (!c) return; pts.push(c);
     const icon = L.divIcon({ className:"", html:`<div class="pin" style="background:${color}"></div>`, iconSize:[22,22], iconAnchor:[11,11] });
     const dir = l.address ? `<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(l.address)}">Directions</a>` : "";
-    L.marker(c, { icon }).addTo(mapObj).bindPopup(`<b>${esc(l.name)}</b><br><small>${kind}${l.note ? " · " + esc(l.note) : ""}</small>${dir}`);
+    L.marker(c, { icon, title:l.name }).addTo(m).bindPopup(`<b>${esc(l.name)}</b><br><small>${kind}${l.note ? " · " + esc(l.note) : ""}</small>${dir}`);
   };
   items("shops").forEach(s => add(s, "#E8508E", "Scoop shop"));
-  items("popups").forEach(p => add(p, "#0B9B96", "Pop-up spot"));
-  if (pts.length) mapObj.fitBounds(pts, { padding:[28,28] }); else mapObj.setView([41.82,-71.41], 11);
+  if (el.dataset.only !== "shops") items("popups").forEach(p => add(p, "#0B9B96", "Pop-up spot"));
+  if (pts.length) m.fitBounds(pts, { padding:[28,28], maxZoom:14 }); else m.setView([41.80,-71.38], 11);
+  setTimeout(() => m.invalidateSize(), 200);
+  return m;
+}
+function initMaps(){
+  liveMaps.forEach(m => { try { m.remove(); } catch(e){} }); liveMaps = [];
+  const els = [...document.querySelectorAll(".tkMap")]; if (!els.length) return;
+  if (window.L && window.L.map){ els.forEach(el => { try { liveMaps.push(buildMap(el)); } catch(e){ mapFallback(el); } }); return; }
+  if (mapsFailed){ els.forEach(mapFallback); return; }
+  els.forEach(el => { el.innerHTML = `<div class="mapLoading"><span class="spin">🗺️</span> Loading map…</div>`; });
+  loadLeaflet().then(() => { if (document.querySelector(".tkMap")) initMaps(); })
+               .catch(() => document.querySelectorAll(".tkMap").forEach(mapFallback));
 }
 
 /* ---------- Gift cards ---------- */
