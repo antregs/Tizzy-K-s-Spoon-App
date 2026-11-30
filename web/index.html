@@ -966,7 +966,7 @@ function viewRewards(){
   if (!S.me) return `<div class="screen">${header("My Rewards", "", "mint")}${needAccount("Rewards you earn show up here")}</div>`;
   if (!S.me.spoon){ const held = S.me.rewards.filter(r => r.status === "available").length;
     return `<div class="screen">${header("My Rewards", "For Spoon Rewards members", "mint")}${held ? `<div class="notice">${ic("gift")}<div>You have <b>${held}</b> reward${held>1?"s":""} waiting — link a spoon to unlock ${held>1?"them":"it"}.</div></div>` : ""}${joinCard()}
-      <div class="section"><h3>What members get</h3><div class="stack">${Object.entries(REWARD_TYPES).filter(([k]) => k !== "merch").map(([k,t]) => `<div class="card reward"><div class="rIcon ${k}">${ic(t.icon)}</div><div class="grow"><h4>${t.title}</h4><div class="small muted">${t.how}</div></div></div>`).join("")}<div class="card reward"><div class="rIcon merch">${ic("gift")}</div><div class="grow"><h4>Spoon Points merch</h4><div class="small muted">Earn points on purchases, votes, photos and referrals — redeem for a tote (150), hat (250) or tee (300).</div></div><button class="btn ghost sm" data-act="tab" data-tab="merch">See all</button></div></div></div></div>`; }
+      <div class="section"><h3>What members get</h3><div class="stack">${Object.entries(REWARD_TYPES).filter(([k]) => k !== "merch").map(([k,t]) => `<div class="card reward"><div class="rIcon ${k}">${ic(t.icon)}</div><div class="grow"><h4>${t.title}</h4><div class="small muted">${t.how}</div></div></div>`).join("")}<div class="card reward"><div class="rIcon merch">${ic("gift")}</div><div class="grow"><h4>Spoon Points merch</h4><div class="small muted">Earn points on purchases, votes, photos and referrals — redeem for a tote (200), hat (350) or tee (450).</div></div><button class="btn ghost sm" data-act="tab" data-tab="merch">See all</button></div></div></div></div>`; }
   const avail = S.me.rewards.filter(r => r.status === "available");
   const used = S.me.rewards.filter(r => r.status === "redeemed").sort((a,b) => b.redeemedAt - a.redeemedAt);
   return `<div class="screen">
@@ -1964,9 +1964,9 @@ function viewAbout(){
 /* ---------- Spoon Points & merch ---------- */
 const POINTS = { purchase:10, vote:5, photo:15, referral:25 };
 const MERCH = [
-  { id:"tote", name:"Tizzy K's tote", emoji:"👜", desc:"Turquoise canvas tote — fits a pint and a cereal box.", cost:150, sizes:null },
-  { id:"hat",  name:"Tizzy K's hat",  emoji:"🧢", desc:"Pink dad hat with the embroidered Tizzy K's logo. Adjustable.", cost:250, sizes:null },
-  { id:"tee",  name:"Tizzy K's tee",  emoji:"👕", desc:"Soft tee with the Tizzy K's cone logo.", cost:300, sizes:["S","M","L","XL","XXL"] }
+  { id:"tote", name:"Tizzy K's tote", emoji:"👜", desc:"Turquoise canvas tote — fits a pint and a cereal box.", cost:200, sizes:null },
+  { id:"hat",  name:"Tizzy K's hat",  emoji:"🧢", desc:"Pink dad hat with the embroidered Tizzy K's logo. Adjustable.", cost:350, sizes:null },
+  { id:"tee",  name:"Tizzy K's tee",  emoji:"👕", desc:"Soft tee with the Tizzy K's cone logo.", cost:450, sizes:["S","M","L","XL","XXL"] }
 ];
 function pts(){ return S.me?.points || 0; }
 /* Adds Spoon Points. Call before saveMe(). */
