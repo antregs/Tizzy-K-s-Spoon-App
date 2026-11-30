@@ -463,7 +463,7 @@ const REWARD_TYPES = {
   ten:      { title: "10% Off Next Order",  desc: "10% off your whole order.",                            icon: "tag",    how: "Reach 5 punches on your card." },
   bday:     { title: "Birthday Reward",     desc: "A free birthday scoop with extra cereal crunch — on us!",  icon: "cake",   how: "Add your birthday to your profile. It unlocks during your birthday month." },
   merch:    { title: "Merch reward", desc: "Tizzy K's merch redeemed with Spoon Points.", icon: "gift", how: "Redeem Spoon Points for merch." },
-  ugc:      { title: "Tizzy K'ing Bonus",  desc: "A free cereal topping — thanks for sharing your photo!", icon: "star", how: "Post a photo to this month's Tizzy K'ing challenge." },
+  ugc:      { title: "Tizzy Favs Bonus",  desc: "A free cereal topping — thanks for sharing your photo!", icon: "star", how: "Post a photo to this month's Tizzy Favs challenge." },
   referral: { title: "Referral Bonus",      desc: "Extra cereal crunch on your next scoop.",                   icon: "people", how: "Share your referral code. You and your friend each get one." }
 };
 
@@ -1330,7 +1330,7 @@ document.addEventListener("click", async ev => {
     case "share-progress": shareIt(`I'm ${10 - (S.me?.punches||0)} punches away from a free scoop at Tizzy K's! 🥄🍦`); break;
     case "share-vote": shareIt(`I just voted for ${t.dataset.name} at Tizzy K's — cast your vote! 🗳️🍦`); break;
     case "share-gift": { const g = (S.me.giftsSent||[]).find(x => x.code === t.dataset.code); if (g) shareIt(`🎁 A $${g.amount} Tizzy K's gift card${g.to ? " for " + g.to : ""}!${g.msg ? " “" + g.msg + "”" : ""} Code: ${g.code} — redeem it in Spoon Rewards.`, "Tizzy K's gift card"); break; }
-    case "share-post": { const p = (S.me.posts||[]).find(x => x.id === t.dataset.id); shareIt(`Tizzy K'ing ${p && p.caption ? "— " + p.caption : ""} 📸🍦 #TizzyKing`); break; }
+    case "share-post": { const p = (S.me.posts||[]).find(x => x.id === t.dataset.id); shareIt(`My Tizzy Fav ${p && p.caption ? "— " + p.caption : ""} 📸🍦 #TizzyFavs`); break; }
     case "reorder": { const o = (S.me.orders||[]).find(x => x.id === t.dataset.id); if (o){ S.reorder = o.d; render(); const f = app.querySelector('[data-form="order"]'); if (f){ ["where","flavor","size","style","qty"].forEach(k => { const el = f.querySelector(`[name="${k}"]`); if (el && o.d[k]) el.value = o.d[k]; }); f.querySelectorAll('input[name="top"]').forEach(c => c.checked = (o.d.tops||[]).includes(c.value)); f.scrollIntoView({ behavior:"smooth" }); } } break; }
     case "logout": S.sheet = { type:"logout" }; render(); break;
     case "delete-account": S.sheet = { type:"delete-account" }; render(); break;
@@ -1681,14 +1681,14 @@ async function copyText(text, okMsg){ try { await navigator.clipboard.writeText(
 
 /* =========================================================
    Explore pages: Menu, Order Ahead, Pop-up Map, Gift Cards,
-   Tizzy K'ing (photo challenges), About, plus sharing helpers
+   Tizzy Favs (photo challenges), About, plus sharing helpers
    ========================================================= */
 const EXPLORE = [
   { tab:"order", emoji:"🍨", label:"Order Ahead", color:"tq" },
   { tab:"merch", emoji:"👕", label:"Merch", color:"pk" },
   { tab:"menu",  emoji:"📋", label:"Menu", color:"pk" },
   { tab:"map",   emoji:"🗺️", label:"Pop-up Map", color:"tq" },
-  { tab:"ugc",   emoji:"📸", label:"Tizzy K'ing", color:"pk" },
+  { tab:"ugc",   emoji:"📸", label:"Tizzy Favs", color:"pk" },
   { tab:"gifts", emoji:"🎁", label:"Gift Cards", color:"tq" },
   { tab:"about", emoji:"💙", label:"About Us", color:"pk" }
 ];
@@ -1712,16 +1712,16 @@ const MOMENTS = [
 const CHALLENGES = {
   0:{ title:"New Year, New Scoop", ask:"Show us your first Tizzy K's of the year." },
   1:{ title:"Share the Scoop", ask:"Snap a scoop you're sharing with a friend, partner or roommate." },
-  2:{ title:"Study Break Scoops", ask:"Tizzy K'ing between classes, meetings or study sessions." },
+  2:{ title:"Study Break Scoops", ask:"Your Tizzy Fav between classes, meetings or study sessions." },
   3:{ title:"Spring Into Cereal", ask:"Your scoop out in the first sunny days." },
-  4:{ title:"Bike Path Bites", ask:"Tizzy K'ing on the go — walks, rides, the East Bay Bike Path." },
+  4:{ title:"Bike Path Bites", ask:"Your Tizzy Fav on the go — walks, rides, the East Bay Bike Path." },
   5:{ title:"Summer Kickoff", ask:"Your first summer scoop, wherever you are." },
   6:{ title:"Pop-up Paparazzi", ask:"Catch the Tizzy Kar in the wild." },
   7:{ title:"Melt Before You Snap", ask:"Your most dramatic drip shot." },
-  8:{ title:"Back to Campus", ask:"Tizzy K'ing on campus — Brown, RISD, JWU, PC and beyond." },
+  8:{ title:"Back to Campus", ask:"Your Tizzy Fav on campus — Brown, RISD, JWU, PC and beyond." },
   9:{ title:"Spooky Scoops", ask:"Your most Halloween-y Tizzy K's moment." },
   10:{ title:"Thankful for Cereal", ask:"Who are you sharing a scoop with this season?" },
-  11:{ title:"Tizzy K'ing in the Cold", ask:"Show us ice cream in a winter scene — snow, mittens, cozy blankets." }
+  11:{ title:"Tizzy Favs in the Cold", ask:"Show us ice cream in a winter scene — snow, mittens, cozy blankets." }
 };
 const LOCS = {
   "brown-u":[41.8262,-71.4030], "jwu":[41.8227,-71.4124], "hope-st":[41.8447,-71.3900],
@@ -1895,10 +1895,10 @@ async function redeemGift(raw){
   if (await saveMe()){ render(); toast(`$${g.amount} added to your balance!`, "ok"); confetti(1200); }
 }
 
-/* ---------- Tizzy K'ing (photo posts + monthly challenges) ---------- */
+/* ---------- Tizzy Favs (photo posts + monthly challenges) ---------- */
 function viewUgc(){
   const ch = challenge();
-  const head = pageHead("Tizzy K'ing", "Share how you Tizzy K — earn rewards", "pink");
+  const head = pageHead("Tizzy Favs", "Share your favorite Tizzy K's moments — earn rewards", "pink");
   const challengeCard = `<div class="challenge"><div class="small" style="font-weight:800;letter-spacing:.08em">${esc(ch.month.toUpperCase())} CHALLENGE</div><div class="cTitle">${esc(ch.title)}</div><div>${esc(ch.ask)}</div>
     <div class="small" style="margin-top:8px;opacity:.95">Post a photo → your first post each month earns a <b>free cereal topping</b>. Every post counts toward your Fan → Superfan → Ambassador badge.</div></div>`;
   if (!S.me) return `<div class="screen">${head}${challengeCard}${needAccount("Sign up free to post your photos")}</div>`;
@@ -1914,16 +1914,16 @@ function viewUgc(){
     <form data-form="ugc" class="card" novalidate>
       <label class="btn ghost fileBtn">${ic("camera")} ${S.ugcDraft ? "Change photo" : "Take or choose a photo"}<input type="file" accept="image/*" data-file="ugc"></label>
       ${S.ugcDraft ? `<img class="ugcPreview" src="${S.ugcDraft}" alt="Your photo preview">` : ""}
-      <div class="field" style="margin-top:12px"><span>Where are you Tizzy K'ing?</span><div class="chips">${MOMENTS.map((m,i) => `<label class="chip"><input type="radio" name="moment" value="${m.id}" ${i===0?"checked":""}><span>${m.emoji} ${m.label}</span></label>`).join("")}</div></div>
+      <div class="field" style="margin-top:12px"><span>Where are you enjoying it?</span><div class="chips">${MOMENTS.map((m,i) => `<label class="chip"><input type="radio" name="moment" value="${m.id}" ${i===0?"checked":""}><span>${m.emoji} ${m.label}</span></label>`).join("")}</div></div>
       <label class="field"><span>Caption <em>(optional)</em></span><input class="input" name="caption" maxlength="120" placeholder="Snow day = cereal day ❄️"></label>
       <label class="check"><input type="checkbox" name="mine"> I took this photo (or have permission to share it).</label>
       <label class="check"><input type="checkbox" name="repost"> Tizzy K's may repost it with credit to me.</label>
       <div class="small muted" style="margin:6px 0 10px">Please don't post photos of children without a parent's OK. Posts are reviewed by our team before they're shared publicly.</div>
       <div class="err" data-err="ugc"></div>
-      <button class="btn pink" type="submit">${ic("share")} Post to Tizzy K'ing</button>
+      <button class="btn pink" type="submit">${ic("share")} Post to Tizzy Favs</button>
     </form></div>
-    ${n ? `<div class="section"><h3>My posts</h3><div class="ugcGrid">${posts.map(p => `<div class="ugcItem"><img src="${p.img}" alt="${esc(p.caption || "Tizzy K'ing photo")}"><div class="ugcMeta"><span>${(MOMENTS.find(m => m.id === p.moment)||{}).emoji||""} ${esc(p.caption || "")}</span><button class="iconBtn sm" data-act="share-post" data-id="${p.id}" aria-label="Share">${ic("share")}</button></div></div>`).join("")}</div></div>` : ""}
-    <div class="section"><h3>Where people Tizzy K <span class="small muted" style="font-family:'Open Sans';font-weight:600">this month · sample data</span></h3>
+    ${n ? `<div class="section"><h3>My posts</h3><div class="ugcGrid">${posts.map(p => `<div class="ugcItem"><img src="${p.img}" alt="${esc(p.caption || "Tizzy Favs photo")}"><div class="ugcMeta"><span>${(MOMENTS.find(m => m.id === p.moment)||{}).emoji||""} ${esc(p.caption || "")}</span><button class="iconBtn sm" data-act="share-post" data-id="${p.id}" aria-label="Share">${ic("share")}</button></div></div>`).join("")}</div></div>` : ""}
+    <div class="section"><h3>Where people enjoy Tizzy K's <span class="small muted" style="font-family:'Open Sans';font-weight:600">this month · sample data</span></h3>
       <div class="card bars">${totals.sort((a,b) => b.c - a.c).map(x => `<div class="bar"><div class="barTop"><span>${x.emoji} ${x.label}</span><span>${Math.round(x.c/tot*100)}%</span></div><div class="barTrack"><b style="width:${x.c/mx*100}%;background:var(--tq)"></b></div></div>`).join("")}</div>
       <p class="small muted" style="margin-top:8px">Challenge results help Tizzy K's learn where and how fans enjoy their scoops.</p></div>
   </div>`;
@@ -1936,13 +1936,13 @@ async function postUgc(d){
   const p = { id:rid(8), img:S.ugcDraft, moment:d.moment || "home", caption:(d.caption||"").trim().slice(0,120), at:Date.now(), month:monthKey() };
   S.me.posts.unshift(p); if (S.me.posts.length > 9) S.me.posts.length = 9;
   S.me.postCount = (S.me.postCount || 0) + 1;
-  awardPoints(POINTS.photo, "Tizzy K'ing photo");
+  awardPoints(POINTS.photo, "Tizzy Favs photo");
   let bonus = false;
   if (!S.me.ugcMonths.includes(p.month)){ S.me.ugcMonths.push(p.month); grant("ugc", `${challenge().title} challenge`); bonus = true; }
-  addHistory("ugc", "Posted a Tizzy K'ing photo");
+  addHistory("ugc", "Posted a Tizzy Favs photo");
   S.ugcDraft = null;
   if (await saveMe()){ render(); window.scrollTo(0,0); confetti(1500);
-    toast(bonus ? (S.me.spoon ? `Posted! +${POINTS.photo} points and a free cereal topping in My Rewards 🎉` : "Posted! A free topping is waiting — link a spoon to unlock it.") : "Posted! Thanks for Tizzy K'ing 💙", "ok", 4500); }
+    toast(bonus ? (S.me.spoon ? `Posted! +${POINTS.photo} points and a free cereal topping in My Rewards 🎉` : "Posted! A free topping is waiting — link a spoon to unlock it.") : "Posted! Thanks for sharing your Tizzy Fav 💙", "ok", 4500); }
   else { S.me.posts.shift(); }
 }
 
@@ -1996,7 +1996,7 @@ function viewMerch(){
   const how = `<div class="section"><h3>How to earn points</h3><div class="card">
     <div class="kv"><span>🥄 Every purchase (scan your spoon)</span><span>+${POINTS.purchase}</span></div>
     <div class="kv"><span>🗳️ Each weekly vote</span><span>+${POINTS.vote}</span></div>
-    <div class="kv"><span>📸 Each Tizzy K'ing photo post</span><span>+${POINTS.photo}</span></div>
+    <div class="kv"><span>📸 Each Tizzy Favs photo post</span><span>+${POINTS.photo}</span></div>
     <div class="kv"><span>👯 A friend joins with your code</span><span>+${POINTS.referral}</span></div>
   </div><p class="small muted" style="margin-top:8px">Points are on top of your punch card — every purchase still earns a punch toward free scoops. Redeemed merch is picked up at a shop or the Tizzy Kar.</p></div>`;
   if (!S.me) return `<div class="screen">${head}<div class="stack">${MERCH.map(merchRow).join("")}</div>${how}${needAccount("Sign up free to start earning points")}</div>`;
