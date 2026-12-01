@@ -460,7 +460,7 @@ const SCHOOLS = ["Brown University","Rhode Island School of Design (RISD)","John
 const NOT_STUDENT = "Not a student";
 
 const REWARD_TYPES = {
-  scoop:    { title: "Free Scoop",          desc: "Any cereal flavor in a cup or blue waffle cone — cereal crunch & crispy treat on top.", icon: "cone",   how: "Fill all 10 punches on your card." },
+  scoop:    { title: "Free Scoop",          desc: "One cup of any cereal flavor — cereal crunch & crispy treat on top.", icon: "cone",   how: "Fill all 10 punches on your card." },
   ten:      { title: "10% Off Next Order",  desc: "10% off your whole order.",                            icon: "tag",    how: "Reach 5 punches on your card." },
   bday:     { title: "Birthday Reward",     desc: "A free birthday scoop with extra cereal crunch — on us!",  icon: "cake",   how: "Add your birthday to your profile. It unlocks during your birthday month." },
   merch:    { title: "Merch reward", desc: "Tizzy K's merch redeemed with Spoon Points.", icon: "gift", how: "Redeem Spoon Points for merch." },
@@ -958,7 +958,7 @@ function viewCard(){
     <div class="section"><h3>How it works</h3><div class="card soft small stack">
       <div class="row">${ic("spoon")}<div>Your collapsible spoon is a one-time purchase with its own QR code, linked only to your profile. Bring it every visit.</div></div>
       <div class="row">${ic("qr")}<div>After each purchase, snap a photo of your spoon's QR code (or type its code). One punch per visit.</div></div>
-      <div class="row">${ic("gift")}<div>5 punches = 10% off. 10 punches = a free scoop in a blue waffle cone, and a fresh card.</div></div>
+      <div class="row">${ic("gift")}<div>5 punches = 10% off. 10 punches = a free cup of ice cream, and a fresh card.</div></div>
     </div></div>
   </div>`;
 }
@@ -1250,7 +1250,7 @@ function viewAdmin(){
     </div></div>
     <div class="section"><h3>Flash sale</h3>
       <form data-form="flash" class="card" novalidate>
-        <label class="field"><span>Message shown on Home and in notifications</span><input class="input" name="text" value="${esc(flash.text||"")}" placeholder="Today only: 2-for-1 cones until 5 PM!"></label>
+        <label class="field"><span>Message shown on Home and in notifications</span><input class="input" name="text" value="${esc(flash.text||"")}" placeholder="Today only: 2-for-1 cups until 5 PM!"></label>
         <div class="row"><button class="btn pink sm grow" type="submit" name="on" value="1">${flash.active ? "Update sale" : "Start sale"}</button>${flash.active ? `<button class="btn white sm grow" type="button" data-act="flash-off">End sale</button>` : ""}</div>
       </form></div>
     <div class="section"><h3>Brand logo</h3><div class="card row">
@@ -1700,8 +1700,8 @@ const MENU = {
     { name:"Cinnamon Toast Crunch", emoji:"🥐" }, { name:"Fruity Loops", emoji:"🌈" }, { name:"Cocoa Puffs", emoji:"🍫" },
     { name:"Lucky Charms", emoji:"🍀" }, { name:"Trix", emoji:"🐰" }, { name:"Oreo O's", emoji:"🍪" }
   ],
-  sizes: ["Kiddie", "Single", "Double"],
-  styles: ["Cup", "Blue waffle cone", "Take-home pint"],
+  size: "One size",
+  style: "Cup",
   toppings: ["Extra cereal crunch", "Mini crispy treat", "Rainbow sprinkles", "Fudge drizzle", "Marshmallow fluff"]
 };
 const MOMENTS = [
@@ -1758,8 +1758,7 @@ function viewMenu(){
     <div class="section"><h3>Fan-favorite cereal flavors</h3><div class="menuGrid">${MENU.classics.map(f => `<div class="menuItem"><span>${f.emoji}</span>${esc(f.name)}</div>`).join("")}</div>
       <p class="small muted" style="margin-top:8px">Flavors rotate — ask the crew for today's lineup.</p></div>
     <div class="section"><h3>Make it yours</h3><div class="card">
-      <div class="kv"><span>Sizes</span><span>${MENU.sizes.join(" · ")}</span></div>
-      <div class="kv"><span>Served in</span><span>${MENU.styles.join(" · ")}</span></div>
+      <div class="kv"><span>Size</span><span>One size — served in a cup</span></div>
       <div class="kv"><span>Toppings</span><span>${MENU.toppings.join(" · ")}</span></div>
     </div><p class="small muted" style="margin-top:8px">Every scoop is finished with cereal crunch and a mini crispy treat. Prices are posted at the shops and the Tizzy Kar.</p></div>
     <button class="btn blue" style="margin-top:18px" data-act="tab" data-tab="order">${ic("bolt")} Order ahead for pickup</button>
@@ -1786,8 +1785,7 @@ function viewOrder(){
     <form data-form="order" class="card" novalidate>
       <label class="field"><span>Pickup at</span><select class="input" name="where">${spots.map(s => `<option>${esc(s)}</option>`).join("")}</select></label>
       <label class="field"><span>Flavor</span><select class="input" name="flavor">${[...new Set(flavors)].map(f => `<option>${esc(f)}</option>`).join("")}</select></label>
-      <div class="two"><label class="field"><span>Size</span><select class="input" name="size">${MENU.sizes.map((s,i) => `<option ${i===1?"selected":""}>${s}</option>`).join("")}</select></label>
-      <label class="field"><span>Served in</span><select class="input" name="style">${MENU.styles.map(s => `<option>${s}</option>`).join("")}</select></label></div>
+      <div class="small muted" style="margin:-4px 0 12px">🍨 Every order is one size, served in a cup.</div>
       <div class="field"><span>Toppings <em>(optional)</em></span><div class="chips">${MENU.toppings.map(t => `<label class="chip"><input type="checkbox" name="top" value="${esc(t)}"><span>${esc(t)}</span></label>`).join("")}</div></div>
       <div class="two"><label class="field"><span>How many</span><select class="input" name="qty">${[1,2,3,4,5,6].map(n => `<option>${n}</option>`).join("")}</select></label>
       <label class="field"><span>Pickup time</span><select class="input" name="when"><option value="15">ASAP (~15 min)</option><option value="30">In 30 min</option><option value="45">In 45 min</option><option value="60">In 1 hour</option></select></label></div>
@@ -1802,7 +1800,7 @@ async function placeOrder(d, f){
   ensureExtras();
   const tops = [...f.querySelectorAll('input[name="top"]:checked')].map(x => x.value);
   const qty = parseInt(d.qty, 10) || 1; const mins = parseInt(d.when, 10) || 15;
-  const summary = `${qty} × ${d.size} ${d.flavor} (${d.style})${tops.length ? " + " + tops.join(", ") : ""}`;
+  const summary = `${qty} × ${d.flavor} (cup)${tops.length ? " + " + tops.join(", ") : ""}`;
   const o = { id:rid(8), num:rid(4), at:Date.now(), etaMin:mins, where:d.where, when:fmtTime(Date.now() + mins*60000), summary, d:{ ...d, tops } };
   S.me.orders.unshift(o); if (S.me.orders.length > 30) S.me.orders.length = 30;
   addHistory("order", "Pickup order: " + summary.slice(0, 60));
@@ -1988,7 +1986,7 @@ async function postUgc(d){
 /* ---------- About ---------- */
 function viewAbout(){
   return `<div class="screen">${pageHead("About Tizzy K's", "Cereal ice cream from Rhode Island", "tq")}
-    <div class="card center" style="padding:22px">${brandLogo(96)}<p style="margin:14px 0 0">Tizzy K's makes <b>cereal ice cream</b>: real cereal steeped in Rhode Island dairy, strained, and churned — then served in a cup or a blue waffle cone with cereal crunch and a mini crispy treat on top.</p></div>
+    <div class="card center" style="padding:22px">${brandLogo(96)}<p style="margin:14px 0 0">Tizzy K's makes <b>cereal ice cream</b>: real cereal steeped in Rhode Island dairy, strained, and churned — then served in a cup with cereal crunch and a mini crispy treat on top.</p></div>
     <div class="section"><h3>Where to find us</h3><div class="card stack">
       <div class="row"><span style="font-size:26px">📦</span><div class="grow"><b>Providence</b><div class="small muted">Our container shop by the Pedestrian Bridge</div></div></div>
       <div class="row"><span style="font-size:26px">🚲</span><div class="grow"><b>Warren</b><div class="small muted">On the East Bay Bike Path</div></div></div>
